@@ -1,0 +1,630 @@
+{
+  "line": {
+    "id": "pink",
+    "name_en": "Pink Line (Pune Metro Line 3)",
+    "name_mr": "गुलाबी मार्गिका (पुणे मेट्रो लाईन ३)",
+    "name_hi": "पिंक लाइन (पुणे मेट्रो लाइन ३)",
+    "termini": [
+      "Maan",
+      "District Court"
+    ],
+    "stationsTotal": 23,
+    "stationsOpen": 19,
+    "lengthKm": 23.3,
+    "opened": "2026-11-04",
+    "operatorNote": "Owned by PMRDA; built and run under a PPP concession (Pune IT City Metro Rail Ltd). Per Wikipedia.",
+    "wikidata": "Q59155700"
+  },
+  "generatedAt": "2026-12-04",
+  "attribution": [
+    "Station coordinates, opening dates and status: Wikidata (CC0 1.0), https://www.wikidata.org/wiki/Q59155700 and the station items linked per record. Retrieved 4 Dec 2026.",
+    "English and Marathi station names, line facts and the 4 stations not yet open: Wikipedia, 'Pink Line (Pune Metro)', CC BY-SA 4.0, https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro) (revision of 3 Dec 2026).",
+    "Hindi names: transliterations by the VaatSathi team, unverified."
+  ],
+  "caveats": [
+    "Not an official dataset. PMRDA and Pune Metro websites did not expose a Line 3 station list when checked on 4 Dec 2026.",
+    "Coordinates are station-level points, not entrance/exit positions. Never present them as exit locations.",
+    "Exit names, lifts, platforms and facilities are deliberately NOT included: the app must not invent them."
+  ],
+  "stations": [
+    {
+      "id": "maan",
+      "order": 1,
+      "name_en": "Maan",
+      "name_mr": "माण",
+      "name_hi": "माण",
+      "lat": 18.579213,
+      "lng": 73.688016,
+      "isOpen": true,
+      "openedOn": "2026-11-03",
+      "interchange": [],
+      "wikidata": "Q141988965",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q141988965",
+        "isOpen": "https://www.wikidata.org/wiki/Q141988965 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": []
+    },
+    {
+      "id": "maan-midc",
+      "order": 2,
+      "name_en": "Maan - MIDC Circle Phase-II",
+      "name_mr": "माण - एमआयडीसी सर्कल फेज-II",
+      "name_hi": "माण - एमआईडीसी सर्कल फेज़-II",
+      "lat": 18.584018,
+      "lng": 73.694818,
+      "isOpen": true,
+      "openedOn": "2026-11-03",
+      "interchange": [],
+      "wikidata": "Q141993503",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q141993503",
+        "isOpen": "https://www.wikidata.org/wiki/Q141993503 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": []
+    },
+    {
+      "id": "maan-bus-depot",
+      "order": 3,
+      "name_en": "Maan Bus Depot",
+      "name_mr": "माण बस डेपो",
+      "name_hi": "माण बस डिपो",
+      "lat": 18.588102,
+      "lng": 73.702895,
+      "isOpen": true,
+      "openedOn": "2026-11-03",
+      "interchange": [],
+      "wikidata": "Q141993574",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q141993574",
+        "isOpen": "https://www.wikidata.org/wiki/Q141993574 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": []
+    },
+    {
+      "id": "hinjawadi-ph2-circle2",
+      "order": 4,
+      "name_en": "Hinjawadi Phase-II Circle-II",
+      "name_mr": "हिंजवडी फेज-II सर्कल-II",
+      "name_hi": "हिंजवडी फेज़-II सर्कल-II",
+      "lat": 18.594195,
+      "lng": 73.709223,
+      "isOpen": true,
+      "openedOn": "2026-11-03",
+      "interchange": [],
+      "wikidata": "Q141993653",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q141993653",
+        "isOpen": "https://www.wikidata.org/wiki/Q141993653 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": []
+    },
+    {
+      "id": "hinjawadi-ph2-circle1",
+      "order": 5,
+      "name_en": "Hinjawadi Phase-II Circle-I",
+      "name_mr": "हिंजवडी फेज-II सर्कल-I",
+      "name_hi": "हिंजवडी फेज़-II सर्कल-I",
+      "lat": 18.59659,
+      "lng": 73.717161,
+      "isOpen": true,
+      "openedOn": "2026-11-03",
+      "interchange": [],
+      "wikidata": "Q141993708",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q141993708",
+        "isOpen": "https://www.wikidata.org/wiki/Q141993708 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": []
+    },
+    {
+      "id": "padmabhushan-chowk",
+      "order": 6,
+      "name_en": "Padmabhushan Chowk",
+      "name_mr": "पद्मभूषण चौक",
+      "name_hi": "पद्मभूषण चौक",
+      "lat": 18.594487,
+      "lng": 73.727826,
+      "isOpen": true,
+      "openedOn": "2026-11-03",
+      "interchange": [],
+      "wikidata": "Q141993804",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q141993804",
+        "isOpen": "https://www.wikidata.org/wiki/Q141993804 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": []
+    },
+    {
+      "id": "shivaji-maharaj-chowk-hinjawadi",
+      "order": 7,
+      "name_en": "Shree Shiv Chhatrapati Shivaji Maharaj Chowk Hinjawadi",
+      "name_mr": "श्री शिवछत्रपती शिवाजी महाराज चौक हिंजवडी",
+      "name_hi": "श्री शिवछत्रपति शिवाजी महाराज चौक हिंजवडी",
+      "lat": 18.592395,
+      "lng": 73.737357,
+      "isOpen": true,
+      "openedOn": "2026-11-03",
+      "interchange": [],
+      "wikidata": "Q141993897",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q141993897",
+        "isOpen": "https://www.wikidata.org/wiki/Q141993897 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": []
+    },
+    {
+      "id": "hinjawadi-ph1",
+      "order": 8,
+      "name_en": "Hinjawadi Phase-I",
+      "name_mr": "हिंजवडी फेज-I",
+      "name_hi": "हिंजवडी फेज़-I",
+      "lat": 18.590967,
+      "lng": 73.7463,
+      "isOpen": true,
+      "openedOn": "2026-11-03",
+      "interchange": [],
+      "wikidata": "Q141993948",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q141993948",
+        "isOpen": "https://www.wikidata.org/wiki/Q141993948 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": []
+    },
+    {
+      "id": "wakad-chowk",
+      "order": 9,
+      "name_en": "Wakad Chowk",
+      "name_mr": "वाकड चौक",
+      "name_hi": "वाकड चौक",
+      "lat": 18.590299,
+      "lng": 73.757559,
+      "isOpen": true,
+      "openedOn": "2026-11-03",
+      "interchange": [],
+      "wikidata": "Q142007073",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q142007073",
+        "isOpen": "https://www.wikidata.org/wiki/Q142007073 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": []
+    },
+    {
+      "id": "sports-complex-mahalunge",
+      "order": 10,
+      "name_en": "Shree Shiv Chhatrapati Sports Complex Mahalunge",
+      "name_mr": "श्री शिवछत्रपती क्रीडा संकुल महाळुंगे",
+      "name_hi": "श्री शिवछत्रपति क्रीड़ा संकुल महालुंगे",
+      "lat": 18.579709,
+      "lng": 73.761542,
+      "isOpen": true,
+      "openedOn": "2026-11-03",
+      "interchange": [],
+      "wikidata": "Q142007969",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q142007969",
+        "isOpen": "https://www.wikidata.org/wiki/Q142007969 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": []
+    },
+    {
+      "id": "mitcon-balewadi",
+      "order": 11,
+      "name_en": "Mitcon Balewadi",
+      "name_mr": "मिटकॉन बालेवाडी",
+      "name_hi": "मिटकॉन बालेवाडी",
+      "lat": 18.575034,
+      "lng": 73.766062,
+      "isOpen": true,
+      "openedOn": "2026-11-03",
+      "interchange": [],
+      "wikidata": "Q142008919",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q142008919",
+        "isOpen": "https://www.wikidata.org/wiki/Q142008919 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": []
+    },
+    {
+      "id": "rk-laxman-museum",
+      "order": 12,
+      "name_en": "R K Laxman Museum Balewadi",
+      "name_mr": "आर.के. लक्ष्मण संग्रहालय बालेवाडी",
+      "name_hi": "आर.के. लक्ष्मण संग्रहालय बालेवाडी",
+      "lat": 18.574343,
+      "lng": 73.771849,
+      "isOpen": true,
+      "openedOn": "2026-11-03",
+      "interchange": [],
+      "wikidata": "Q142009629",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q142009629",
+        "isOpen": "https://www.wikidata.org/wiki/Q142009629 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": []
+    },
+    {
+      "id": "balewadi-high-street",
+      "order": 13,
+      "name_en": "Balewadi High Street",
+      "name_mr": "बालेवाडी हाय स्ट्रीट",
+      "name_hi": "बालेवाडी हाई स्ट्रीट",
+      "lat": 18.570512,
+      "lng": 73.774838,
+      "isOpen": true,
+      "openedOn": "2026-11-25",
+      "interchange": [],
+      "wikidata": "Q142010465",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q142010465",
+        "isOpen": "https://www.wikidata.org/wiki/Q142010465 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": []
+    },
+    {
+      "id": "balewadi-phata",
+      "order": 14,
+      "name_en": "Balewadi Phata",
+      "name_mr": "बालेवाडी फाटा",
+      "name_hi": "बालेवाडी फाटा",
+      "lat": 18.564186,
+      "lng": 73.779766,
+      "isOpen": true,
+      "openedOn": "2026-11-25",
+      "interchange": [],
+      "wikidata": "Q142018889",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q142018889",
+        "isOpen": "https://www.wikidata.org/wiki/Q142018889 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": []
+    },
+    {
+      "id": "baner-gaon",
+      "order": 15,
+      "name_en": "Baner Gaon",
+      "name_mr": "बाणेर गाव",
+      "name_hi": "बाणेर गांव",
+      "lat": 18.559196,
+      "lng": 73.790598,
+      "isOpen": false,
+      "openedOn": null,
+      "interchange": [],
+      "wikidata": "Q142018998",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q142018998",
+        "isOpen": "https://www.wikidata.org/wiki/Q142018998 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": [
+        "Pink Line platforms under construction (opening expected 2027). Trains do not stop here yet."
+      ]
+    },
+    {
+      "id": "baner-pashan-link-road",
+      "order": 16,
+      "name_en": "Baner Pashan Link Road",
+      "name_mr": "बाणेर पाषाण जोडरस्ता",
+      "name_hi": "बाणेर पाषाण लिंक रोड",
+      "lat": 18.554955,
+      "lng": 73.797667,
+      "isOpen": false,
+      "openedOn": null,
+      "interchange": [],
+      "wikidata": "Q142019136",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q142019136",
+        "isOpen": "https://www.wikidata.org/wiki/Q142019136 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": [
+        "Pink Line platforms under construction (opening expected 2027). Trains do not stop here yet."
+      ]
+    },
+    {
+      "id": "aundh",
+      "order": 17,
+      "name_en": "Aundh",
+      "name_mr": "औंध",
+      "name_hi": "औंध",
+      "lat": 18.550306,
+      "lng": 73.808257,
+      "isOpen": true,
+      "openedOn": "2026-11-03",
+      "interchange": [],
+      "wikidata": "Q142019387",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q142019387",
+        "isOpen": "https://www.wikidata.org/wiki/Q142019387 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": []
+    },
+    {
+      "id": "sakal-nagar",
+      "order": 18,
+      "name_en": "Sakal Nagar",
+      "name_mr": "सकाळ नगर",
+      "name_hi": "सकाल नगर",
+      "lat": 18.546325,
+      "lng": 73.819665,
+      "isOpen": true,
+      "openedOn": "2026-11-03",
+      "interchange": [],
+      "wikidata": "Q142019467",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q142019467",
+        "isOpen": "https://www.wikidata.org/wiki/Q142019467 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": []
+    },
+    {
+      "id": "sppu",
+      "order": 19,
+      "name_en": "Savitribai Phule Pune University",
+      "name_mr": "सावित्रीबाई फुले पुणे विद्यापीठ",
+      "name_hi": "सावित्रीबाई फुले पुणे विश्वविद्यालय",
+      "lat": 18.542347,
+      "lng": 73.827173,
+      "isOpen": true,
+      "openedOn": "2026-11-03",
+      "interchange": [],
+      "wikidata": "Q142019497",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q142019497",
+        "isOpen": "https://www.wikidata.org/wiki/Q142019497 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": []
+    },
+    {
+      "id": "bhosale-nagar-rbi",
+      "order": 20,
+      "name_en": "Bhosale Nagar - RBI",
+      "name_mr": "भोसले नगर - आरबीआय",
+      "name_hi": "भोसले नगर - आरबीआई",
+      "lat": 18.536371,
+      "lng": 73.836692,
+      "isOpen": false,
+      "openedOn": null,
+      "interchange": [],
+      "wikidata": "Q142019589",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q142019589",
+        "isOpen": "https://www.wikidata.org/wiki/Q142019589 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": [
+        "Pink Line platforms under construction (opening expected 2027). Trains do not stop here yet."
+      ]
+    },
+    {
+      "id": "agriculture-college",
+      "order": 21,
+      "name_en": "Agriculture College",
+      "name_mr": "कृषी महाविद्यालय",
+      "name_hi": "कृषि महाविद्यालय",
+      "lat": 18.533006,
+      "lng": 73.841487,
+      "isOpen": true,
+      "openedOn": "2026-11-03",
+      "interchange": [],
+      "wikidata": "Q141989122",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q141989122",
+        "isOpen": "https://www.wikidata.org/wiki/Q141989122 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi"
+      ],
+      "notes": []
+    },
+    {
+      "id": "shivaji-nagar",
+      "order": 22,
+      "name_en": "Shivaji Nagar",
+      "name_mr": "शिवाजी नगर",
+      "name_hi": "शिवाजी नगर",
+      "lat": 18.532716,
+      "lng": 73.849544,
+      "isOpen": false,
+      "openedOn": null,
+      "interchange": [
+        "Purple Line (Line 1)",
+        "Shivajinagar railway station",
+        "Shivajinagar bus stand"
+      ],
+      "wikidata": "Q121139922",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q121139922",
+        "isOpen": "https://www.wikidata.org/wiki/Q121139922 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi",
+        "lat/lng",
+        "isOpen"
+      ],
+      "notes": [
+        "Wikidata has 2 points for this station complex (shared with an older line); the first is used. Confirm the Pink Line entrance on the map.",
+        "Pink Line status from Wikipedia; the Wikidata item also describes the older Line 1 station.",
+        "Pink Line platforms under construction (opening expected 2027). Trains do not stop here yet."
+      ]
+    },
+    {
+      "id": "district-court",
+      "order": 23,
+      "name_en": "District Court",
+      "name_mr": "जिल्हा न्यायालय",
+      "name_hi": "जिला न्यायालय",
+      "lat": 18.526909,
+      "lng": 73.858006,
+      "isOpen": true,
+      "openedOn": "2026-11-04",
+      "interchange": [
+        "Purple Line (Line 1)",
+        "Aqua Line (Line 2)"
+      ],
+      "wikidata": "Q121139876",
+      "source": {
+        "name_en": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_mr": "https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)",
+        "name_hi": "team transliteration (verify with a native speaker)",
+        "lat_lng": "https://www.wikidata.org/wiki/Q121139876",
+        "isOpen": "https://www.wikidata.org/wiki/Q121139876 ; https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro)"
+      },
+      "verified": false,
+      "unverifiedFields": [
+        "name_hi",
+        "lat/lng",
+        "isOpen"
+      ],
+      "notes": [
+        "Wikidata has 2 points for this station complex (shared with an older line); the first is used. Confirm the Pink Line entrance on the map.",
+        "Pink Line status from Wikipedia; the Wikidata item also describes the older Line 1 station."
+      ]
+    }
+  ]
+}
