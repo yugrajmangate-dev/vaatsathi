@@ -1,4 +1,4 @@
-🚀 Live app (official, Cloud Run): _added after the pre-event test deployment_ · Mirror: https://vaatsathi-x007.vercel.app
+🚀 Live app (Cloud Run): https://vaatsathi-77383900431.asia-south1.run.app · Mirror: https://vaatsathi-x007.vercel.app
 
 # VaatSathi (वाटसाथी)
 

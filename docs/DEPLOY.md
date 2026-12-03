@@ -11,7 +11,7 @@ flowchart LR
 
 | Link | Role | Source of truth |
 |---|---|---|
-| `[CLOUD_RUN_URL]` | Official live app for judges | AI Studio → Publish |
+| https://vaatsathi-77383900431.asia-south1.run.app (also https://vaatsathi.ai.studio) | Official live app for judges | AI Studio app "VaatSathi" on faltuunknown007@gmail.com → Publish (Starter tier, project `ambient-lantern-dg33w`, service `vaatsathi`, `asia-south1`) |
 | https://vaatsathi-x007.vercel.app | Mirror link (redirects to Cloud Run) | `vercel.json` in this repo |
 | https://github.com/yugrajmangate-dev/vaatsathi | Public source repo | This repo; the 5 Dec app code is exported here from AI Studio |
 

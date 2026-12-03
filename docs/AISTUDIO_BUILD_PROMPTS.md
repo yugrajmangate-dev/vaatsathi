@@ -1,6 +1,6 @@
 # Google AI Studio Build prompts for 5 Dec (paste in order)
 
-For the **Driver** laptop, signed in to the **publishing account** (the teammate whose account published the teaser on the Starter tier). Paste each prompt into the VaatSathi app's chat box in https://ai.studio/build, wait for it to finish, check the preview, then run the acceptance check. Each prompt takes about 3–6 minutes, so never send the next one before the current one finishes.
+For the **Driver** laptop, signed in to AI Studio as **faltuunknown007@gmail.com** with the existing app **"VaatSathi"** open (the published teaser; Starter tier). Build in this same app and Republish it, so the live URL stays https://vaatsathi-77383900431.asia-south1.run.app. Paste each prompt into the app's chat box in https://ai.studio/build, wait for it to finish, check the preview, then run the acceptance check. Each prompt takes about 3–6 minutes, so never send the next one before the current one finishes.
 
 Rules for every prompt: models are pinned (`gemini-3.8-flash`, `gemini-3.8-flash-tts`; Gemini 4 models are not on the free tier). The API key stays server-side. Never fake or hardcode answers.
 
