@@ -1,0 +1,14 @@
+# Files gcloud does NOT upload for `gcloud run deploy --source .`
+# Matters on a weak train hotspot: without this, node_modules (hundreds of MB) would be uploaded.
+.gcloudignore
+.git
+.gitignore
+.githooks
+#!include:.gitignore
+
+# Belt and braces (also covered by .gitignore)
+node_modules/
+.next/
+.env*
+!.env.example
+docs/PASTE_PACK.md
