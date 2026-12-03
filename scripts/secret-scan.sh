@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Secret scan for a PUBLIC repo with a billed Gemini key. Run before every push:
-#   npm run scan            (the .githooks/pre-push hook also runs it automatically)
+#   scripts/secret-scan.sh
+# The .githooks/pre-push hook runs it automatically once enabled (once per clone):
+#   git config core.hooksPath .githooks
 # Scans (1) the index (tracked + staged files), (2) tracked .env files, (3) every commit not yet on a remote.
 # Exit 1 on any finding. Bypass ONLY for a confirmed false positive: git push --no-verify
 set -uo pipefail

@@ -1,5 +1,6 @@
 #!/bin/sh
-# Runs the secret scan before every push (enabled by `npm install` via the "prepare" script).
+# Runs the secret scan before every push. Enable once per clone:
+#   git config core.hooksPath .githooks
 # The repo is public and the Gemini key is billed. Bypass ONLY for a confirmed false positive:
 #   git push --no-verify
 exec "$(git rev-parse --show-toplevel)/scripts/secret-scan.sh"
