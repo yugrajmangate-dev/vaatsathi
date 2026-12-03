@@ -4,7 +4,7 @@
 
 Built live on 5 Dec 2026 in **Google AI Studio** with the **Gemini API**, deployed on **Google Cloud Run** (AI Studio Publish).
 
-> **Build in the SAME app, republish to the SAME URL.** On 5 Dec, build and Republish inside the existing AI Studio app **"VaatSathi"** on the account **faltuunknown007@gmail.com** (Starter tier, Cloud project `ambient-lantern-dg33w`, service `vaatsathi`, region `asia-south1`). The Cloud Run URL then stays **https://vaatsathi-77383900431.asia-south1.run.app** (also https://vaatsathi.ai.studio). **Do not create a new app:** the Starter tier allows only 2. The Vercel mirror https://vaatsathi-x007.vercel.app redirects to the same URL.
+> **Build in the SAME app, republish to the SAME URL.** On 5 Dec, build and Republish inside the existing AI Studio app **"VaatSathi"** on **the publishing account (see private notes)** (Starter tier, Cloud project `ambient-lantern-dg33w`, service `vaatsathi`, region `asia-south1`). The Cloud Run URL then stays **https://vaatsathi-77383900431.asia-south1.run.app** (also https://vaatsathi.ai.studio). **Do not create a new app:** the Starter tier allows only 2. The Vercel mirror https://vaatsathi-x007.vercel.app redirects to the same URL.
 
 ---
 
@@ -31,7 +31,7 @@ Google's Gemini docs now live at `aistudio.google.com/docs` (the `ai.google.dev/
 | Audio input | Supported: wav, mp3, aiff, aac, ogg, flac, mpeg, m4a, l16, opus, alaw, mulaw, **webm**. `audio/mp4` (Safari's MediaRecorder default) is **not** listed. Max request 20 MB inline | **Always convert the recording to 16 kHz mono WAV in the browser** (one code path for Android Chrome and iPhone Safari). 15 s ≈ 480 KB | https://aistudio.google.com/docs/audio |
 | Structured output | Gemini 3/4 can combine structured output with built-in tools such as Google Search (preview). Google Maps is not listed | Not needed: we don't use Maps grounding | https://aistudio.google.com/docs/structured-output |
 | Maps grounding | **Not available on the free tier** for 3.8 Flash. Paid: 5,000/month free across Gemini 3+, then $14 / 1,000. English-only prompts and responses; strict source-display rules | **Not used.** Last mile = Google Maps directions links built from station lat/lng + destination (no key, no cost) | https://aistudio.google.com/docs/maps-grounding · /docs/pricing |
-| Publishing | AI Studio Publish hosts the app on Cloud Run. **Starter tier:** up to 2 apps, no Cloud project or billing. Not for Workspace accounts or accounts with prior paid billing. API key injected server-side, never in client code; the published app uses the **owner's** key for all users | `yugrajmangate@gmail.com` was **not eligible** on 4 Dec. The teaser was published from **faltuunknown007@gmail.com** (app "VaatSathi", project `ambient-lantern-dg33w`). Build and republish in that same app on 5 Dec | https://aistudio.google.com/docs/aistudio-deploying |
+| Publishing | AI Studio Publish hosts the app on Cloud Run. **Starter tier:** up to 2 apps, no Cloud project or billing. Not for Workspace accounts or accounts with prior paid billing. API key injected server-side, never in client code; the published app uses the **owner's** key for all users | `yugrajmangate@gmail.com` was **not eligible** on 4 Dec. The teaser was published from **the publishing account (see private notes)** (app "VaatSathi", project `ambient-lantern-dg33w`). Build and republish in that same app on 5 Dec | https://aistudio.google.com/docs/aistudio-deploying |
 | Code export | AI Studio offers GitHub sync (needs GitHub sign-in) and ZIP export | Export ZIP at the end and commit it under `app/` in this repo (keeps docs intact, works on a weak network) | https://aistudio.google.com/docs/aistudio-deploying |
 | Quotas | Limits are per Cloud project. Requests-per-day reset at **midnight Pacific = 13:30 IST** | Keep test calls few and small. Quota resets just before judging | https://aistudio.google.com/docs/rate-limits |
 | Observed in AI Studio | The Build agent runs on Gemini 4 Neon. It generated a **Vite + React + TypeScript** app (template also includes Express and `@google/genai`). The first teaser took **~5 min**, an edit **~2 min** | Budget **3–6 min per build prompt** → at most ~7 prompts in the sprint, so prompts are big and precise | Observed 4 Dec 2026 |
@@ -74,7 +74,7 @@ Accessibility (our track): Simple View, reduced motion, screen reader, spoken an
 ## 5. Day plan
 
 **Roles (Ved assigns names; AI Studio has one driver at a time):**
-- **Driver**: the laptop signed in to AI Studio as **faltuunknown007@gmail.com**, with the existing app "VaatSathi" open. Pastes the prompts in `AISTUDIO_BUILD_PROMPTS.md`, republishes the same app, restores checkpoints.
+- **Driver**: the laptop signed in to AI Studio as **the publishing account (see private notes)**, with the existing app "VaatSathi" open. Pastes the prompts in `AISTUDIO_BUILD_PROMPTS.md`, republishes the same app, restores checkpoints.
 - **Tester A (Android/Chrome)** and **Tester B (iPhone/Safari)**: after every publish, run that prompt's acceptance check on the live URL; report each bug in one line in the team chat.
 - **Ship**: README, final writeup, demo video, ZIP export → GitHub, LinkedIn draft, submission.
 
@@ -108,7 +108,7 @@ Accessibility (our track): Simple View, reduced motion, screen reader, spoken an
 | 3D too slow on phones | Auto-fallback; Simple View as default (P6-fallback) |
 | Publish fails | Retry once; the previous published version stays live; Vercel mirror redirects to the same URL |
 | Model invents exits/platforms | System prompt forbids it; `confidence=low` → "ask station staff"; demo uses real photographed signs |
-| Starter tier: only 2 apps per account | Build inside the existing "VaatSathi" app on faltuunknown007@gmail.com and republish it; never create a new app |
+| Starter tier: only 2 apps per account | Build inside the existing "VaatSathi" app on the publishing account (see private notes) and republish it; never create a new app |
 | Wrong station facts | Only `pink-line-stations.json`; closed stations flagged |
 
 ## 7. Demo script (3 minutes)

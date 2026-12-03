@@ -4,7 +4,7 @@ _Last updated: Fri 4 Dec 2026, end of pre-event setup (₹0 plan). No feature co
 
 ## Done
 - [x] Public repo https://github.com/yugrajmangate-dev/vaatsathi; pre-push secret scan active
-- [x] **Required Cloud Run test deployment:** static teaser live at https://vaatsathi-77383900431.asia-south1.run.app (also https://vaatsathi.ai.studio), published from AI Studio app "VaatSathi" on faltuunknown007@gmail.com (Starter tier, project `ambient-lantern-dg33w`)
+- [x] **Required Cloud Run test deployment:** static teaser live at https://vaatsathi-77383900431.asia-south1.run.app (also https://vaatsathi.ai.studio), published from AI Studio app "VaatSathi" on the publishing account (see private notes; Starter tier, project `ambient-lantern-dg33w`)
 - [x] Vercel mirror `vaatsathi-x007` redirects every path to the Cloud Run URL (`vercel.json`)
 - [x] `docs/PLAN.md`, `docs/DESIGN.md`, `docs/PROMPTS.md`, `docs/AISTUDIO_BUILD_PROMPTS.md`, `docs/DEPLOY.md`
 - [x] `data/pink-line-stations.json`: 23 stations, 19 open; Wikidata (CC0) + Wikipedia (CC BY-SA)

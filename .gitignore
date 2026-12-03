@@ -3,8 +3,9 @@
 !.env.example
 *.pem
 
-# Local-only planning pack and tool settings (never committed)
+# Local-only planning pack, private notes and tool settings (never committed)
 docs/PASTE_PACK.md
+docs/PRIVATE_NOTES.md
 .claude/settings.local.json
 
 # Local clutter
