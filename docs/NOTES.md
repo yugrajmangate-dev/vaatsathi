@@ -4,7 +4,7 @@ Newest first. Each entry: decision, why, and how to undo if needed.
 
 ## 4 Dec 2026 (night): findings from the AI Studio test
 
-- **Starter tier eligibility:** `yugrajmangate@gmail.com` is not eligible (the panel offered only "Set up billing"). Per the docs, Workspace accounts and accounts with prior paid billing are excluded. Publish from an eligible teammate's personal account; that account also drives the 5 Dec build.
+- **Starter tier eligibility:** our first account is not eligible (the panel offered only "Set up billing"). Per the docs, Workspace accounts and accounts with prior paid billing are excluded. Publish from an eligible teammate's personal account; that account also drives the 5 Dec build.
 - **AI Studio's Build agent (Gemini 4 Neon) over-delivers:** asked for a "single-page teaser", it added a language switcher, a clickable station explorer and **invented station names** ("Megapolis Circle", "Wipro Circle", "Balewadi Stadium", "Civil Court" as codes P01–P23). Lesson for 5 Dec: give it the station JSON and say "never invent stations"; review every generation before publishing.
 - **Timing:** first generation ~5 min, a follow-up edit ~2 min. Budget 3–6 min per build prompt.
 - **Generated stack:** Vite + React + TypeScript; the template also ships Express and `@google/genai`.

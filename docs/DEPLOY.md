@@ -17,7 +17,7 @@ flowchart LR
 
 ## Who can publish (Starter tier)
 
-AI Studio's Starter tier publishes up to 2 apps with no Cloud project or billing, but **not** for Google Workspace accounts or accounts with prior paid billing (https://aistudio.google.com/docs/aistudio-deploying). On 4 Dec 2026, `yugrajmangate@gmail.com` showed "You are not eligible for the Starter Tier" (only "Set up billing" was offered, which we don't use). So **the app must live in, and be published from, an eligible teammate's personal Google account**, and that same account drives the build on 5 Dec. The published app uses that account's Gemini API key for all users.
+AI Studio's Starter tier publishes up to 2 apps with no Cloud project or billing, but **not** for Google Workspace accounts or accounts with prior paid billing (https://aistudio.google.com/docs/aistudio-deploying). On 4 Dec 2026, our first account showed "You are not eligible for the Starter Tier" (only "Set up billing" was offered, which we don't use). So **the app must live in, and be published from, an eligible teammate's personal Google account**, and that same account drives the build on 5 Dec. The published app uses that account's Gemini API key for all users.
 
 ### Recreate the teaser in the publishing account (about 7 minutes)
 
