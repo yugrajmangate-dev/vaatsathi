@@ -1,0 +1,26 @@
+# Keep the Cloud Build context small and secret-free.
+.git
+.github
+.githooks
+node_modules
+.next
+out
+build
+coverage
+.vercel
+.claude
+.DS_Store
+*.pem
+npm-debug.log*
+
+# Secrets: standalone output copies .env/.env.production into the image, so never send them.
+.env*
+!.env.example
+
+# Local-only planning pack (never committed, never shipped)
+docs/PASTE_PACK.md
+docs/PRIVATE_NOTES.md
+
+Dockerfile
+.dockerignore
+.gcloudignore

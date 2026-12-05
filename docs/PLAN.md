@@ -2,9 +2,11 @@
 
 **One line:** VaatSathi (वाटसाथी, "companion for the way") lets a first-time, elderly, low-literacy or visually impaired rider on Pune Metro's Pink Line photograph a sign, ask by voice in Marathi, Hindi or English, and hear **one clear next step**, plus a Google Maps link for the last mile.
 
-Built live on 5 Dec 2026 in **Google AI Studio** with the **Gemini API**, deployed on **Google Cloud Run** (AI Studio Publish).
+Built live on 5 Dec 2026 with the **Gemini API** (Next.js app; models and key from **Google AI Studio**). Deploy: **Vercel** (`vaatsathi-x007`), plus **Google Cloud Run** if GDG's Google Cloud credits arrive.
 
-> **Build in the SAME app, republish to the SAME URL.** On 5 Dec, build and Republish inside the existing AI Studio app **"VaatSathi"** on **the publishing account (see private notes)** (Starter tier, Cloud project `ambient-lantern-dg33w`, service `vaatsathi`, region `asia-south1`). The Cloud Run URL then stays **https://vaatsathi-77383900431.asia-south1.run.app** (also https://vaatsathi.ai.studio). **Do not create a new app:** the Starter tier allows only 2. The Vercel mirror https://vaatsathi-x007.vercel.app redirects to the same URL.
+> **5 Dec change (supersedes the AI Studio build path in this file):** the organisers confirmed by phone that we may use Claude Code as long as the app runs on the Gemini API. We build a Next.js app on the **local** branch `build` with the prompts in `docs/BUILD_PROMPTS_CLAUDE_CODE.md`, test with Vercel CLI **preview** deploys, and push nothing until the lead says **SHIP**. Setup only until **START BUILD** (clock starts on departure, ~10:30).
+>
+> **Untouched until SHIP:** GitHub (`main` + tag `pre-event-setup`), Vercel production (still redirects to Cloud Run), and the AI Studio teaser on Cloud Run (https://vaatsathi-77383900431.asia-south1.run.app, app "VaatSathi" on the publishing account, see private notes). Do not republish or create AI Studio apps. Cloud Run for the real app only with GDG credits (`scripts/deploy-cloudrun.sh`, `DEPLOY.md`).
 
 ---
 
@@ -37,11 +39,36 @@ Google's Gemini docs now live at `aistudio.google.com/docs` (the `ai.google.dev/
 | Observed in AI Studio | The Build agent runs on Gemini 4 Neon. It generated a **Vite + React + TypeScript** app (template also includes Express and `@google/genai`). The first teaser took **~5 min**, an edit **~2 min** | Budget **3–6 min per build prompt** → at most ~7 prompts in the sprint, so prompts are big and precise | Observed 4 Dec 2026 |
 | Station data | 23 Pink Line stations, 19 open (opened 3–4 Nov 2026; Balewadi High Street and Balewadi Phata on 25 Nov). Baner Gaon, Baner Pashan Link Road, Bhosale Nagar-RBI and Shivaji Nagar not yet open | `data/pink-line-stations.json` (Wikidata CC0 + Wikipedia CC BY-SA; Hindi names unverified) | https://www.wikidata.org/wiki/Q59155700 · https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro) |
 
+## 2a. Day-of verification (5 Dec 2026)
+
+**Gemini models list** (`GET https://generativelanguage.googleapis.com/v1beta/models` with the publishing account's AI Studio key; command in `DEPLOY.md`):
+
+Checked 5 Dec 2026, 09:45 IST: the key works and the list returns 67 models.
+
+| Model ID | Methods | Input / output token limits | Use |
+|---|---|---|---|
+| `models/gemini-3.8-flash` | generateContent, countTokens, createCachedContent, batchGenerateContent | 1,048,576 / 65,536 | `GEMINI_MODEL`: image + audio + text in, JSON out |
+| `models/gemini-3.8-flash-tts` | generateContent, countTokens, batchGenerateContent | 8,192 / 16,384 | `GEMINI_TTS_MODEL` |
+| `models/gemini-3.8-flash-lite-tts` | same as above | 8,192 / 16,384 | Fallback TTS if the main TTS model hits quota |
+
+- **Audio input types:** the models list does not report MIME types. Per https://aistudio.google.com/docs/audio (§2), the accepted types are wav, mp3, aiff, aac, ogg, flac, mpeg, m4a, l16, opus, alaw, mulaw and webm; `audio/mp4` is not listed. We always send `audio/wav`.
+- **Env vars:** both model IDs and the key are set in `.env.local` and in Vercel Preview + Production as sensitive values.
+
+**Vercel Hobby limits that affect us** (checked 5 Dec 2026):
+
+| Limit | Hobby value | What we do | Source |
+|---|---|---|---|
+| Request body | **4.5 MB** (the 20 MiB option is Pro/Enterprise only) | Photo ≤ 1280 px JPEG (~200 KB → ~270 KB base64) + ≤ 15 s 16 kHz WAV (~480 KB → ~640 KB base64): about 1 MB per `/api/ask`. Server rejects image > 1.5 MB, audio > 1 MB | https://vercel.com/docs/functions/limitations |
+| Response body | **4.5 MB** (not for streamed responses) | TTS WAV is 24 kHz mono 16-bit = 48 KB/s, so a 20 s answer ≈ 0.96 MB. Cap TTS text at 600 chars | same |
+| Function duration | Fluid compute (default for new projects): default **300 s**, max **300 s** | `maxDuration = 60` on every API route (`vercel.json` default + `export const maxDuration = 60`). Worst case 20 s timeout + 1 retry ≈ 40 s; matches Cloud Run `--timeout 60` | https://vercel.com/docs/functions/configuring-functions/duration |
+| Memory / CPU | **2 GB / 1 vCPU** (fixed) | Enough: no image processing on the server | https://vercel.com/docs/functions/limitations |
+| Preview protection | New projects: Standard Protection + Vercel Authentication on previews (production domain stays public) | Phones: log in to Vercel or use a **Share** link; laptop: `vercel curl` | https://vercel.com/docs/deployment-protection |
+
 ## 3. Architecture (built on 5 Dec)
 
 ```mermaid
 flowchart LR
-  phone[Rider's phone browser] -->|photo + WAV + text + stationId| srv[App server on Cloud Run<br/>AI Studio Publish]
+  phone[Rider's phone browser] -->|photo + WAV + text + stationId| srv[Next.js API routes<br/>Vercel; Cloud Run if credits]
   srv -->|system prompt + STATION_CONTEXT + parts, JSON schema| flash[Gemini 3.8 Flash<br/>vision + audio + reasoning]
   srv -->|nextStep text| tts[Gemini 3.8 Flash TTS<br/>Marathi / Hindi / English WAV]
   phone -->|tap Walk / Bus / Auto| maps[Google Maps directions link]
@@ -49,13 +76,13 @@ flowchart LR
   data --> phone
 ```
 
-- **Key safety:** the Gemini key is injected server-side by AI Studio; the browser only talks to our own `/api/*` routes.
+- **Key safety:** `GEMINI_API_KEY` is a server-only environment variable (`.env.local` locally, Vercel env vars, Secret Manager on Cloud Run); the browser only talks to our own `/api/*` routes.
 - **API contract** (JSON bodies, base64 media; simpler than multipart for the generated code):
-  - `POST /api/ask` `{ stationId, uiLang, text?, image?: { mimeType: "image/jpeg", data }, audio?: { mimeType: "audio/wav", data } }` → `{ detectedLang, transcript, signReading, answer, nextStep, needsLastMile, destination, confidence }` (schema in `PROMPTS.md`). At least one of text/image/audio.
+  - `POST /api/ask` `{ stationId, uiLang, text?, image?: { mimeType: "image/jpeg", data }, audio?: { mimeType: "audio/wav", data } }` → `{ detectedLang, transcript, signReading, answer, nextStep, needsLastMile, destination, suggestedMode, lastMileTip, confidence }` (schema in `PROMPTS.md`). At least one of text/image/audio.
   - `POST /api/speak` `{ text, lang }` → `audio/wav`, or `{ fallback: "browser" }` on failure.
-  - Last mile needs no API: links built in the browser (`PROMPTS.md` §3).
+  - Last mile: Gemini suggests walk / bus / auto in the same Ask call; the browser builds the Google Maps links (`PROMPTS.md` §3).
 - **Patchy network:** 20 s timeout, one automatic retry, "Network weak, retrying…" state; images compressed to ≤ 1280 px JPEG (~200 KB); audio ≤ 15 s.
-- **Abuse protection:** per-client limit of 20 requests / 10 min plus a cap of 10 calls in flight. Behind Cloud Run every request arrives from Google's proxy, so identify clients by the **first `x-forwarded-for` address**, not the socket address.
+- **Abuse protection:** per-client limit of 20 requests / 10 min plus a cap of 10 calls in flight (in memory, best effort per instance). Behind Vercel and Cloud Run every request arrives through a proxy, so identify clients by the **first `x-forwarded-for` address**, not the socket address.
 - **Performance:** first paint without 3D; 3D lazy-loaded; DPR ≤ 1.5; auto-fallback to Simple View (`DESIGN.md` §5).
 
 ## 4. What we build (scope)
@@ -73,42 +100,40 @@ Accessibility (our track): Simple View, reduced motion, screen reader, spoken an
 
 ## 5. Day plan
 
-**Roles (Ved assigns names; AI Studio has one driver at a time):**
-- **Driver**: the laptop signed in to AI Studio as **the publishing account (see private notes)**, with the existing app "VaatSathi" open. Pastes the prompts in `AISTUDIO_BUILD_PROMPTS.md`, republishes the same app, restores checkpoints.
-- **Tester A (Android/Chrome)** and **Tester B (iPhone/Safari)**: after every publish, run that prompt's acceptance check on the live URL; report each bug in one line in the team chat.
-- **Ship**: README, final writeup, demo video, ZIP export → GitHub, LinkedIn draft, submission.
+**Roles (Ved assigns names; one driver laptop, nothing pushed until SHIP):**
+- **Driver**: the laptop with Claude Code on the local branch `build`. Pastes the prompts in `BUILD_PROMPTS_CLAUDE_CODE.md`, runs the preview deploys, shares the preview link.
+- **Tester A (Android/Chrome)** and **Tester B (iPhone/Safari)**: after every preview deploy, run that prompt's acceptance check on the preview URL; report each bug in one line in the team chat.
+- **Ship**: README, final writeup, demo video, LinkedIn draft, submission.
 
-| Time | Driver | Others |
+| Time | Driver (Claude Code, branch `build`) | Others |
 |---|---|---|
-| 10:00–10:30 | Laptop at 100 %, AI Studio open on the VaatSathi app, `pink-line-stations.json` saved locally, hotspots on | Phones charged; this doc open |
-| 11:00–11:10 | **P1** shell + station data + Simple View list + language chips | Testers: open the live URL, ready |
-| 11:10–11:25 | **P2** ask flow: photo + text → Gemini JSON → answer card | Ship: README skeleton → live sections |
-| 11:25–11:40 | **P3** voice: hold-to-record WAV + spoken answer (TTS) | |
-| 11:40–11:45 | **Publish #1** (core loop live) | Testers: P1–P3 checks on both phones |
-| 11:45–11:55 | **P4** last-mile links, states, retry, privacy line | |
-| 11:55–12:05 | **P5** accessibility + Marathi/Hindi labels | |
-| 12:05–12:10 | **Publish #2** | Testers: Simple View + screen reader |
-| 12:10–12:35 | **P6** 3D Pink Line picker (**hard stop 12:35**) | Ship: record demo shots on the train |
-| 12:35–12:45 | Keep 3D, or P6-fallback (Simple View default) · **Publish #3** | Testers: full flow on both phones |
-| 12:45–12:55 | Fixes only (E-prompts) · final publish · Export ZIP | Ship: video cut, writeup filled |
-| 12:55–13:00 | **Freeze.** Check the live URL on mobile data | |
-| 13:15–13:45 | Commit ZIP to `app/`, push · README live URL | **Submit by 13:45** (hard deadline 14:00) |
+| 10:00–10:30 | `BUILD_PROMPTS_CLAUDE_CODE.md` "Before boarding" checks; test photos AirDropped; hotspots on | Phones charged and logged in to Vercel (or Share link ready); photograph real signs at Civil Court |
+| 11:00–11:20 | **P1** `/api/ask` (Gemini vision + audio + reasoning) + `scripts/test-ask.sh` | Ship: README skeleton (local) |
+| 11:20–11:35 | **P2** `/api/speak` (Gemini TTS) + last-mile links | |
+| 11:35–12:00 | **P3** ask flow UI · **preview deploy #1** | Testers: full flow on both phones |
+| 12:00–12:10 | **P5** Simple View + labels + accessibility · preview deploy #2 | Testers: Simple View + screen reader |
+| 12:10–12:20 | **P4** 3D Pink Line picker (**hard stop 12:20**) | Ship: record demo shots on the train |
+| 12:20–12:50 | **P6** build + lint + secret scan + final preview + README + writeup (no push) | Testers: final run on both phones |
+| 12:50–12:55 | Lead reviews README and writeup → pastes **SHIP** | |
+| 12:55–13:00 | SHIP: merge to `main`, push, production deploy, live check on mobile data | |
+| 13:15–13:45 | Fixes only if production is broken · README live URL | **Submit by 13:45** (hard deadline 14:00) |
 
 ## 6. Risk register
 
 | Risk | Fallback |
 |---|---|
 | No connectivity on the train | Two carriers' hotspots; prompts are pre-written so each connected window does one full prompt; Ship works offline on README/writeup; publish at stations with better signal |
-| AI Studio generation slow (5 min per prompt observed) | Big, precise prompts; never more than one prompt in flight; skip P6 (3D) first if behind |
-| A later prompt breaks working features | Versions panel: restore the last good checkpoint, publish, continue |
-| Generated code uses a Gemini 4 model (not free) | Prompts pin `gemini-3.8-flash` / `gemini-3.8-flash-tts`; E2 fixes it |
+| Behind schedule | Prompts are pre-written; one prompt in flight; P4 (3D) is cut first (hard stop 12:20) |
+| A later prompt breaks working features | Every prompt ends in a local commit: `git restore`/`git stash` back to the last good commit, redeploy the preview |
+| Generated code uses a Gemini 4 model (not free) | Models come only from `GEMINI_MODEL` / `GEMINI_TTS_MODEL`; E3 fixes it |
 | Free-tier quota or 429 | Few, small test calls; RPD resets at 13:30 IST; show the friendly error state, never a blank screen |
 | Audio rejected / iPhone recording issues | Always WAV; typed question still works |
 | TTS fails or no Marathi browser voice | Big on-screen text always shown; `speechSynthesis` fallback |
-| 3D too slow on phones | Auto-fallback; Simple View as default (P6-fallback) |
-| Publish fails | Retry once; the previous published version stays live; Vercel mirror redirects to the same URL |
+| 3D too slow on phones | Auto-fallback; Simple View as default (P4 hard stop) |
+| Preview or production deploy fails | E2; `vercel rollback` restores the previous production deployment; the Cloud Run teaser stays live |
+| Submission needs a **Cloud Run** URL but no GDG credits arrive | Decide with the lead before SHIP (see `DEPLOY.md` "SHIP"): ask GDG at check-in; never enable billing without credits |
 | Model invents exits/platforms | System prompt forbids it; `confidence=low` → "ask station staff"; demo uses real photographed signs |
-| Starter tier: only 2 apps per account | Build inside the existing "VaatSathi" app on the publishing account (see private notes) and republish it; never create a new app |
+| Starter tier: only 2 apps per account | Leave the AI Studio teaser app alone; never create a new app |
 | Wrong station facts | Only `pink-line-stations.json`; closed stations flagged |
 
 ## 7. Demo script (3 minutes)
@@ -116,7 +141,7 @@ Accessibility (our track): Simple View, reduced motion, screen reader, spoken an
 1. **Hook (0:00–0:20):** "On 4 November the Pink Line opened 19 stations from Maan to District Court. For an aaji from Wakad who reads only Marathi, the signs, exits and the last kilometre are a wall. VaatSathi is her companion for the way."
 2. **Live demo on a phone (0:20–1:50):** open the Cloud Run URL → tap Hinjawadi Phase-I on the 3D line → photograph an exit sign → hold the mic, ask in Marathi "मला इन्फोसिस फेज १ च्या गेटला जायचं आहे" → the next step appears big and is **spoken in Marathi** → tap **Walk** → Google Maps opens with directions.
 3. **Accessibility (1:50–2:15):** toggle Simple View → large text, high contrast → screen reader reads the answer. Ask a Hindi question by voice.
-4. **Architecture (2:15–2:35), one slide:** AI Studio Build → Gemini 3.8 Flash (vision + audio understanding + reasoning in one JSON call) + Gemini 3.8 Flash TTS → Cloud Run. Station data from Wikidata/Wikipedia. Built live on the moving train.
+4. **Architecture (2:15–2:35), one slide:** phone → Next.js API routes → Gemini 3.8 Flash (vision + audio understanding + reasoning + last-mile suggestion in one JSON call) + Gemini 3.8 Flash TTS → deployed on Vercel (and Cloud Run if credits). Station data from Wikidata/Wikipedia. Built live on the moving train.
 5. **Impact (2:35–2:50):** 19 open stations, 23 when complete; Marathi/Hindi speakers, elderly and visually impaired riders; Hinjawadi IT commuters' last mile. One real number from our train test (slot below).
 6. **Close (2:50–3:00):** "VaatSathi: वाट दाखवणारा साथी." Thank GDG Pune.
 
@@ -133,18 +158,18 @@ A rider picks their station on a 3D Pink Line (or a high-contrast Simple View li
 
 Impact: [ONE REAL NUMBER, e.g. "On the train, N of M riders we asked preferred Marathi or Hindi help"].
 
-How we built it: built live on 5 Dec 2026 on a moving Pink Line train in Google AI Studio (Build mode) with the Gemini API; deployed on Google Cloud Run via AI Studio Publish. Station data: Wikidata and Wikipedia. Pre-event state: git tag pre-event-setup.
+How we built it: built live on 5 Dec 2026 on a moving Pink Line train with [BUILD TOOLS]: a Next.js app whose API routes call the Gemini API (key from Google AI Studio); deployed on [Vercel / Google Cloud Run]. Station data: Wikidata and Wikipedia. Pre-event state: git tag pre-event-setup.
 
-Live app (Cloud Run): https://vaatsathi-77383900431.asia-south1.run.app
+Live app: [URL decided at SHIP, see DEPLOY.md]
 Source: https://github.com/yugrajmangate-dev/vaatsathi
 Team (I²IT Pune): Ved Khairnar (Lead), Yugraj Mangate, Rajesh Kakade, Gaurav Ghanwat.
 ```
 
 ## 9. Submission checklist (13:15–13:45)
 
-- [ ] Cloud Run URL loads in an incognito window on mobile data (no sign-in prompt)
-- [ ] https://vaatsathi-x007.vercel.app redirects to it
+- [ ] The submitted live URL loads in an incognito window on mobile data (no sign-in prompt)
+- [ ] https://vaatsathi-x007.vercel.app serves the app (production) and `/api/health` returns ok
 - [ ] README first line = live Cloud Run URL; demo video link
-- [ ] App code exported to `app/`, pushed; `scripts/secret-scan.sh` clean
+- [ ] `build` merged to `main` and pushed at SHIP; `scripts/secret-scan.sh` clean
 - [ ] Writeup filled, under 250 words, describes exactly how it was built
 - [ ] Submitted: description + Cloud Run URL + repo URL (+ video)

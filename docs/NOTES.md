@@ -2,6 +2,19 @@
 
 Newest first. Each entry: decision, why, and how to undo if needed.
 
+## 5 Dec 2026 (early morning): day-of setup, Next.js + Claude Code, local branch `build`
+
+- **Decision:** build a Next.js app with Claude Code instead of AI Studio Build mode. The organisers confirmed by phone that Claude Code is allowed as long as the app runs on the Gemini API.
+- **Why:** faster iterations than AI Studio's 3–6 min per prompt, full control of the code, and the scaffold already existed.
+- **Scaffold:** restored from `fd0b9a1`, `cd2721b` and `b956f51` (Next.js 16.5, React 19.3, Tailwind 4.3, three / R3F / drei / framer-motion / @google/genai, Dockerfile, deploy and smoke scripts). `npm ci` installed 449 packages. `npm run build` passes, so nothing needs downloading on the train.
+- **Local only until SHIP:** commits stay on `build`; GitHub, Vercel production and the Cloud Run teaser are untouched. `vercel.json` on `build` drops the redirect and sets `framework: nextjs` + `maxDuration: 60`. Merging it at SHIP turns `vaatsathi-x007.vercel.app` into the real app.
+- **`.vercelignore` added:** `vercel deploy` uploads local files and does not read `.gitignore`, so `.env*`, `docs/PRIVATE_NOTES.md` and `docs/PASTE_PACK.md` are excluded explicitly. `docs/PRIVATE_NOTES.md` was also added to `.dockerignore` and `.gcloudignore`.
+- **Last mile:** Gemini now suggests the mode (`suggestedMode`, `lastMileTip`) in the same `/api/ask` call, so there is no extra quota. Google Maps links give the real route, and there is still no Maps grounding (not on the free tier).
+- **Audio:** always a 16 kHz mono WAV from the Web Audio API, never MediaRecorder (Safari's audio/mp4 is not an accepted Gemini input).
+- **Cloud Run deploy script:** rewritten for a new project billed to GDG credits. It requires PROJECT explicitly, checks billing, puts the key in Secret Manager through a pipe and grants `roles/run.builder`. Prepared, not run.
+- **Open risk:** the submission asks for a live Cloud Run URL. Without credits, the real app is only on Vercel (see `DEPLOY.md` §4).
+- **Undo:** `git switch main` (the branch is local; `main` is unchanged).
+
 ## 4 Dec 2026 (night): findings from the AI Studio test
 
 - **Starter tier eligibility:** our first account is not eligible (the panel offered only "Set up billing"). Per the docs, Workspace accounts and accounts with prior paid billing are excluded. Publish from an eligible teammate's personal account; that account also drives the 5 Dec build.

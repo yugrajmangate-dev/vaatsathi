@@ -8,7 +8,27 @@ docs/PASTE_PACK.md
 docs/PRIVATE_NOTES.md
 .claude/settings.local.json
 
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# next.js build output
+/.next/
+/out/
+/build
+/coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# vercel
+.vercel
+
 # Local clutter
 .DS_Store
-node_modules/
-.vercel

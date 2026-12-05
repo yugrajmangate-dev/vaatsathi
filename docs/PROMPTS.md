@@ -1,12 +1,12 @@
-# Gemini prompts (drafts, test in Google AI Studio before 5 Dec)
+# Gemini prompts
 
-Planning document: these are the prompts the app will send to the Gemini API. On 5 Dec the build prompts in `AISTUDIO_BUILD_PROMPTS.md` tell AI Studio to use them verbatim.
+Planning document: these are the prompts the app sends to the Gemini API. On 5 Dec the build prompts in `BUILD_PROMPTS_CLAUDE_CODE.md` use them verbatim.
 
 | Call | Model (free tier) | Why this model |
 |---|---|---|
 | Ask: photo + voice/text → one next step (JSON) | `gemini-3.8-flash` | Newest stable Flash; inputs text, image, audio; free tier (see `PLAN.md`) |
 | Speak the answer | `gemini-3.8-flash-tts` | Supports Marathi and Hindi; returns complete WAV (24 kHz mono 16-bit) |
-| Last mile | none | Grounding with Google Maps is not on the free tier. The app builds a Google Maps directions link instead (`PLAN.md`) |
+| Last mile | `gemini-3.8-flash` (same Ask call) | Gemini suggests walk / bus / auto (`suggestedMode`, `lastMileTip`); the app builds the Google Maps directions links. Grounding with Google Maps is not on the free tier (`PLAN.md`) |
 
 Do not use Gemini 4 Carbon / Neon / Argon in the app: they are not on the free tier.
 
@@ -44,7 +44,9 @@ NEVER INVENT
 
 LAST MILE
 - If the rider wants to reach a place outside the metro (office, college, hospital, landmark, home area), set needsLastMile=true and destination = that place in Latin letters, followed by ", Pune". Example: "Infosys Phase 1 Gate, Hinjawadi, Pune".
-- Do not give walking times, auto fares or bus numbers. The app opens Google Maps for that.
+- suggestedMode = the easiest way to get there from the station: walk, bus or auto. Use walk only if the place is clearly close to the station; if you cannot judge, use auto. Use none when needsLastMile=false.
+- lastMileTip = one short sentence in detectedLang that presents the mode as a suggestion ("An auto is probably easiest."), never as a fact.
+- Do not give walking times, distances, auto fares, bus numbers or bus timings. The app opens Google Maps for that.
 
 CONFIDENCE
 - high: the photo or STATION_CONTEXT clearly supports the answer.
@@ -67,13 +69,15 @@ Return only JSON that matches the response schema.
     "nextStep":     { "type": "string" },
     "needsLastMile":{ "type": "boolean" },
     "destination":  { "type": "string", "description": "Place to reach after the metro, Latin letters + ', Pune'. Empty if none." },
+    "suggestedMode":{ "type": "string", "enum": ["walk", "bus", "auto", "none"] },
+    "lastMileTip":  { "type": "string", "description": "One short suggestion sentence in detectedLang. Empty if none." },
     "confidence":   { "type": "string", "enum": ["high", "medium", "low"] }
   },
-  "required": ["detectedLang", "transcript", "signReading", "answer", "nextStep", "needsLastMile", "destination", "confidence"]
+  "required": ["detectedLang", "transcript", "signReading", "answer", "nextStep", "needsLastMile", "destination", "suggestedMode", "lastMileTip", "confidence"]
 }
 ```
 
-`transcript` is an addition to the original contract: showing "You asked: …" lets riders confirm they were heard correctly, which matters for accessibility and trust.
+`transcript` is an addition to the original contract: showing "You asked: …" lets riders confirm they were heard correctly, which matters for accessibility and trust. `suggestedMode` and `lastMileTip` were added on 5 Dec: Gemini suggests the mode, Google Maps gives the real route.
 
 ### STATION_CONTEXT example (built by the app from `data/pink-line-stations.json`)
 
@@ -93,9 +97,9 @@ Return only JSON that matches the response schema.
 - Style instruction: "Read slowly and clearly, in a warm, calm voice."
 - Output is a complete WAV file (RIFF header, 24 kHz, mono, 16-bit); play it directly. If the call fails, use the browser's `speechSynthesis` with `lang` = `mr-IN` / `hi-IN` / `en-IN`. The big on-screen text is always shown either way.
 
-## 3. Last mile: no Gemini call
+## 3. Last mile: Gemini suggests, Google Maps routes
 
-Build Google Maps directions links (no API key needed) from the station's coordinates to `destination`:
+No extra Gemini call: `suggestedMode` and `lastMileTip` come from the Ask call. Build Google Maps directions links (no API key needed) from the station's coordinates to `destination`:
 
 ```text
 https://www.google.com/maps/dir/?api=1&origin=<lat>,<lng>&destination=<url-encoded destination>&travelmode=walking
@@ -103,11 +107,11 @@ https://www.google.com/maps/dir/?api=1&origin=<lat>,<lng>&destination=<url-encod
 …&travelmode=driving   (auto-rickshaw)
 ```
 
-Label the chips Walk / Bus / Auto in the UI language. The links open Google Maps, which shows routes, times and its own attribution.
+Label the chips Walk / Bus / Auto in the UI language and highlight the `suggestedMode` chip, with `lastMileTip` above the chips. The links open Google Maps, which shows routes, times and its own attribution.
 
 ---
 
-## 4. Test inputs (run each in AI Studio tonight; record pass/fail)
+## 4. Test inputs (run with `scripts/test-ask.sh` on 5 Dec; record pass/fail)
 
 | # | Lang | Station (`id`) | Input | Expected |
 |---|---|---|---|---|

@@ -1,0 +1,13 @@
+# Files `vercel deploy` must never upload (it does not read .gitignore).
+.git
+.githooks
+node_modules
+.next
+out
+.vercel
+.claude
+.DS_Store
+*.pem
+.env*
+docs/PASTE_PACK.md
+docs/PRIVATE_NOTES.md
