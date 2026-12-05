@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { playWav, stopPlayback } from "./audio";
 import { blobToBase64 } from "./capture";
 import { SPEECH_LANG } from "./i18n";
+import { PRACTICE_ANSWERS } from "@/components/ask/PracticeSign";
 import type { AskResponse, Lang, MediaPart } from "./types";
 
 export type AskState = "idle" | "recording" | "uploading" | "thinking" | "answer" | "retrying" | "error";
@@ -23,7 +24,7 @@ export function useAsk() {
   const [answer, setAnswer] = useState<AskResponse | null>(null);
   const [error, setError] = useState<string>("");
   const [speaking, setSpeaking] = useState(false);
-  const voice = useRef<{ wav?: ArrayBuffer; text: string; lang: Lang } | null>(null);
+  const voice = useRef<{ wav?: ArrayBuffer; text: string; lang: Lang; browserOnly?: boolean } | null>(null);
   const lastInput = useRef<AskInput | null>(null);
 
   const speakAnswer = useCallback(async (replay = false) => {
@@ -32,7 +33,7 @@ export function useAsk() {
     setSpeaking(true);
     try {
       if (!replay || !v.wav) {
-        if (!v.wav && !isFixtureMode()) {
+        if (!v.wav && !v.browserOnly && !isFixtureMode()) {
           const r = await fetch("/api/speak", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -97,6 +98,29 @@ export function useAsk() {
     [speakAnswer],
   );
 
+  /** Labelled practice mode: a prepared answer for the illustrated sign. No Gemini call, browser voice. */
+  const practice = useCallback((lang: Lang) => {
+    stopPlayback();
+    const p = PRACTICE_ANSWERS[lang];
+    const a: AskResponse = {
+      detectedLang: lang,
+      transcript: p.transcript,
+      signReading: "← Platform 1 · माणकडे · Towards Maan\nलिफ्ट · Lift →",
+      answer: p.answer,
+      nextStep: p.nextStep,
+      needsLastMile: false,
+      destination: "",
+      suggestedMode: "none",
+      lastMileTip: "",
+      confidence: "high",
+      practice: true,
+    };
+    setAnswer(a);
+    setState("answer");
+    voice.current = { text: `${p.nextStep} ${p.answer}`, lang, browserOnly: true };
+    void speakAnswer();
+  }, [speakAnswer]);
+
   const retry = useCallback(() => {
     if (lastInput.current) void send(lastInput.current);
   }, [send]);
@@ -110,7 +134,7 @@ export function useAsk() {
 
   useEffect(() => () => stopPlayback(), []);
 
-  return { state, setState, answer, error, send, retry, reset, speaking, replay: () => speakAnswer(true) };
+  return { state, setState, answer, error, send, retry, reset, practice, speaking, replay: () => speakAnswer(true) };
 }
 
 function browserSpeak(text: string, lang: Lang): Promise<void> {

@@ -5,6 +5,7 @@ import { t } from "@/lib/i18n";
 import { mapsLinks, type LastMileKind } from "@/lib/lastmile";
 import type { AskResponse, Lang, Station } from "@/lib/types";
 import { ArrowOut, Auto, Bus, Speaker, Walk } from "../Glyphs";
+import PracticeSign from "../ask/PracticeSign";
 
 const MODES: { kind: LastMileKind; Icon: typeof Walk }[] = [
   { kind: "walk", Icon: Walk },
@@ -28,13 +29,35 @@ export default function AnswerCard({
   speaking: boolean;
   onReplay: () => void;
 }) {
-  const [showSign, setShowSign] = useState(false);
+  const [showSign, setShowSign] = useState(!!answer.practice);
+  const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
+  const [geoMsg, setGeoMsg] = useState("");
   const lang = answer.detectedLang;
-  const links = answer.needsLastMile ? mapsLinks(station, answer.destination) : null;
+  const links = answer.needsLastMile ? mapsLinks(here ?? station, answer.destination) : null;
+
+  function useLocation() {
+    if (!navigator.geolocation) return setGeoMsg(t(uiLang, "locationFail"));
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        setHere({ lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5) });
+        setGeoMsg(t(uiLang, "locationOn"));
+      },
+      () => setGeoMsg(t(uiLang, "locationFail")),
+      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
+    );
+  }
 
   return (
     <article aria-labelledby="next-step" className="ticket overflow-hidden">
       <div className="px-5 pt-5 pb-6">
+        {answer.practice && (
+          <div className="mb-4 flex flex-col gap-3">
+            <p className="rounded-lg border border-dashed border-[var(--vs-amber)] px-3 py-2 text-sm font-bold text-[var(--vs-amber)]">
+              {t(uiLang, "practiceNote")}
+            </p>
+            <PracticeSign className="w-full max-w-sm rounded-lg" />
+          </div>
+        )}
         {answer.transcript && (
           <p className="mb-3 text-sm text-muted">
             {t(uiLang, "youAsked")}: <span lang={lang} className="text-ink">“{answer.transcript}”</span>
@@ -107,6 +130,13 @@ export default function AnswerCard({
                 {answer.lastMileTip}
               </p>
             )}
+            <button
+              onClick={useLocation}
+              className="mt-3 flex min-h-11 items-center gap-2 text-sm font-bold text-cyan underline underline-offset-4"
+            >
+              ◎ {t(uiLang, "useLocation")}
+            </button>
+            {geoMsg && <p role="status" className="text-xs text-muted">{geoMsg}</p>}
             <div className="mt-3 grid grid-cols-3 gap-2">
               {MODES.map(({ kind, Icon }) => {
                 const suggested = answer.suggestedMode === kind;

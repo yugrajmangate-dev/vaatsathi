@@ -40,6 +40,8 @@ export interface AskResponse {
   suggestedMode: Mode;
   lastMileTip: string;
   confidence: "high" | "medium" | "low";
+  /** Client-only: labelled practice sample, not from Gemini. */
+  practice?: boolean;
 }
 
 export interface ApiError {

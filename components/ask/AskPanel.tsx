@@ -15,9 +15,11 @@ interface Props {
   simple: boolean;
   onSend: (input: { text?: string; photo?: CapturedPhoto; audio?: Blob }) => void;
   onRecording: (on: boolean) => void;
+  onPractice: () => void;
 }
 
-export default function AskPanel({ lang, state, offline, simple, onSend, onRecording }: Props) {
+export default function AskPanel({ lang, state, offline, simple, onSend, onRecording, onPractice }: Props) {
+  const [stepFree, setStepFree] = useState(false);
   const [text, setText] = useState("");
   const [photo, setPhoto] = useState<CapturedPhoto | null>(null);
   const [rec, setRec] = useState<{ level: number; secs: number; tap: boolean } | null>(null);
@@ -63,7 +65,9 @@ export default function AskPanel({ lang, state, offline, simple, onSend, onRecor
   function submit(audio?: Blob) {
     const q = text.trim();
     if (!q && !photo && !audio) return;
-    onSend({ text: q || undefined, photo: photo ?? undefined, audio });
+    // Step-free need is added as context; the system prompt still forbids calling any route step-free.
+    const need = stepFree ? "[Rider needs a step-free route: lift or ramp, no stairs.]" : "";
+    onSend({ text: [need, q].filter(Boolean).join("\n") || undefined, photo: photo ?? undefined, audio });
     setText("");
   }
 
@@ -246,6 +250,26 @@ export default function AskPanel({ lang, state, offline, simple, onSend, onRecor
           <span className="hidden sm:inline">{t(lang, "send")}</span>
         </button>
       </form>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
+          <input
+            type="checkbox"
+            checked={stepFree}
+            onChange={(e) => setStepFree(e.target.checked)}
+            className="size-6 accent-[var(--vs-cyan)]"
+          />
+          <span aria-hidden="true" className="text-xl">♿</span>
+          <span>{t(lang, "stepFree")}</span>
+        </label>
+        <button
+          onClick={onPractice}
+          disabled={busy}
+          className="min-h-11 w-fit rounded-full border border-dashed border-muted px-4 text-sm font-bold text-muted hover:border-cyan hover:text-cyan"
+        >
+          {t(lang, "practice")}
+        </button>
+      </div>
 
       <p className="text-xs leading-relaxed text-muted">{t(lang, "privacy")}</p>
     </section>
