@@ -100,12 +100,20 @@ function fields(required) {
 }
 
 async function callGoogle(url, headers, payload, attempt = 0) {
-  const response = await fetch(url, {
+  let response;
+  try {
+    response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(payload),
     signal: AbortSignal.timeout(attempt ? 50000 : 60000) // 60 s + 1.5 s + 50 s stays under Cloud Run --timeout 120
-  });
+    });
+  } catch (error) {
+    // dropped connection / timeout (weak hotspot or overloaded model): one retry, then a clean 504
+    console.warn('Google upstream', error?.name, attempt ? '(retry)' : '');
+    if (!attempt) return callGoogle(url, headers, payload, 1);
+    throw new RequestError(504, 'upstream');
+  }
   if (!response.ok) {
     console.warn('Google upstream', new URL(url).hostname, response.status, attempt ? '(retry)' : '');
     // 5 Dec: gemini-3.8-flash returns intermittent 503 "high demand"; one short retry usually succeeds.
