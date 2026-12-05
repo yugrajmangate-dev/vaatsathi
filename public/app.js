@@ -488,6 +488,7 @@ function showSample(focus = true) {
   byId('question').value = t('sampleQuestion');
   status();
   renderAnswer({ next: t('sampleNext'), detail: t('sampleDetail'), signText: '← Lift / Exit B →', sample: true }, focus);
+  speakAnswerAloud();
 }
 byId('example').addEventListener('click', () => {
   if (recorder?.state === 'recording' || pendingMic || pendingPhoto) return status('stopFirst');
@@ -533,6 +534,7 @@ form.addEventListener('submit', async event => {
     if (!response.ok) throw Error(answer.error);
     status();
     renderAnswer(answer);
+    speakAnswerAloud();
     logActivity(data.mode === 'last' ? 'lastmile' : 'assistant', data.mode === 'last' ? `Last mile to ${data.destination}` : `Asked${data.image ? ' (photo)' : ''}${data.audio ? ' (voice)' : ''}: ${data.question || '—'}`, { station: data.station, next: answer.next, sign: answer.signText });
   } catch (error) {
     if (controller.signal.aborted) return;
@@ -542,6 +544,36 @@ form.addEventListener('submit', async event => {
     if (request === controller) dismissRequest();
   }
 });
+
+// Spoken instructions (5 Dec): read the next step aloud automatically, like the first VaatSathi build.
+// Phones only allow audio started from a tap, so the tap that asks the question "unlocks" both the
+// <audio> element and the browser voice; the answer is then spoken when it arrives.
+const autoSpeak = byId('auto-speak');
+try { autoSpeak.checked = localStorage.getItem('vaatsathi-auto-speak') !== 'off'; } catch {}
+autoSpeak.addEventListener('change', () => {
+  try { localStorage.setItem('vaatsathi-auto-speak', autoSpeak.checked ? 'on' : 'off'); } catch {}
+  if (!autoSpeak.checked) stopSpeaking();
+});
+let audioUnlocked = false;
+function unlockAudio() {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  try {
+    speechPlayer.muted = true;
+    speechPlayer.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+    speechPlayer.play().catch(() => {}).finally(() => { speechPlayer.pause(); speechPlayer.muted = false; speechPlayer.removeAttribute('src'); });
+  } catch {}
+  try {
+    const hush = new SpeechSynthesisUtterance(' ');
+    hush.volume = 0;
+    window.speechSynthesis?.speak(hush);
+  } catch {}
+}
+function speakAnswerAloud() {
+  if (autoSpeak.checked && resultData?.next) listen.click();
+}
+form.addEventListener('submit', unlockAudio, { capture: true });
+byId('example').addEventListener('click', unlockAudio, { capture: true });
 
 function stopSpeaking() {
   soundRequest?.abort();
@@ -558,7 +590,10 @@ function stopSpeaking() {
   textKey('listen-label', 'listen');
 }
 function browserSpeak(phrase) {
-  const voice = window.speechSynthesis?.getVoices().find(item => item.lang.toLowerCase().startsWith(locale));
+  const voices = window.speechSynthesis?.getVoices() || [];
+  const voice = voices.find(item => item.lang.toLowerCase().startsWith(locale)) ||
+    (locale === 'mr' ? voices.find(item => item.lang.toLowerCase().startsWith('hi')) : null) ||
+    voices.find(item => /-in$/i.test(item.lang)) || voices.find(item => item.default);
   if (!voice) return status('speechFailed');
   const utterance = new SpeechSynthesisUtterance(phrase);
   utterance.voice = voice;
@@ -584,13 +619,24 @@ listen.addEventListener('click', async () => {
   if (!resultData?.next) return;
   if (soundPlaying) return stopSpeaking();
   status();
-  const phrase = resultData.next;
+  const phrase = [resultData.next, resultData.detail].filter(Boolean).join('. ');
   if (live === false) return browserSpeak(phrase);
   if (memorySound) return playSound(memorySound);
   const controller = new AbortController();
   soundRequest = controller;
   listen.disabled = true;
   status('speechPending');
+  // Gemini's voice takes ~10 s under today's load: if the device has its own voice for this language,
+  // use it after 6 s so the rider is not left waiting (the Gemini request is cancelled).
+  const localVoice = window.speechSynthesis?.getVoices().some(item => item.lang.toLowerCase().startsWith(locale));
+  const quick = localVoice ? setTimeout(() => {
+    if (soundRequest !== controller) return;
+    controller.abort();
+    soundRequest = undefined;
+    listen.disabled = false;
+    status();
+    browserSpeak(phrase);
+  }, 6000) : null;
   try {
     const response = await fetch('/api/speech', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -608,6 +654,7 @@ listen.addEventListener('click', async () => {
       browserSpeak(phrase);
     }
   } finally {
+    clearTimeout(quick);
     if (soundRequest === controller) {
       soundRequest = undefined;
       listen.disabled = false;

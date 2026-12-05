@@ -308,6 +308,7 @@ html:not([data-theme=light]) .brand-wordmark--light {
 
     <div class="layout" id="sign-assistant">
       <section class="panel" aria-labelledby="panel-title">
+        <div id="here-board" class="here-board"></div>
         <div class="mode" role="group" data-label="serviceLabel" aria-label="Choose assistance">
           <button type="button" data-mode="sign" aria-pressed="true"><span data-icon="scan"></span><span data-t="sign">Read a sign</span></button>
           <button type="button" data-mode="last" aria-pressed="false"><span data-icon="route"></span><span data-t="last">Plan last mile</span></button>
@@ -366,6 +367,7 @@ html:not([data-theme=light]) .brand-wordmark--light {
             <label class="field-label" for="question" id="question-label" data-t="question">Your question</label>
             <textarea id="question" maxlength="400" rows="2" data-placeholder="signPlace" placeholder="e.g. Which way is the lift?"></textarea>
             <p id="status" class="status" role="status" aria-live="polite"></p>
+            <label class="check auto-speak"><input type="checkbox" id="auto-speak" checked><span data-t="autoSpeak">🔊 Read the next step aloud</span></label>
             <button class="submit" id="submit" type="submit"><span id="submit-label" data-t="help">Get my next step</span><span data-icon="arrow"></span></button>
             <p class="privacy" data-t="privacy">Live help sends your selected photo, recording and location to Google.</p>
           </form>
@@ -463,10 +465,10 @@ html:not([data-theme=light]) .brand-wordmark--light {
             <li class="heat-light">Light</li>
             <li class="heat-moderate">Moderate</li>
             <li class="heat-packed">Packed</li>
-            <li class="heat-unknown">Unknown</li>
+            <li class="heat-unknown">Unknown / not open</li>
           </ul>
           <p id="v3-heat-note" class="v3-heat-note" role="status"></p>
-          <div class="v3-actions"><button type="button" id="v3-heat-toggle" data-v3-action="heatEstimate">Show typical-day estimate (simulated)</button></div>
+          <div class="v3-actions"><button type="button" id="v3-heat-toggle" data-v3-action="heatEstimate">Hide demo data (real reports only)</button></div>
           <div id="v3-heatmap" class="v3-heatmap"></div>
           <a href="#hub-data">Open the crowd simulator</a>
         </section>

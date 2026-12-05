@@ -2,6 +2,7 @@
 // Ticketing: VaatSathi does NOT sell tickets or take payments. It links to the official channels
 // reported for Pune Metro (WhatsApp QR booking, the Pune Metro app, counters/TVMs, NCMC card).
 import { clearHistory, historyCsv, logActivity, readHistory, sectionLabel } from '/history.mjs';
+import { isBoardable, lineName, lines, stationName } from '/network.mjs';
 
 const WHATSAPP = '919420101990'; // +91 94201 01990, reported by Punekar News (Nov 2026) for Lines 1, 2 and 3
 
@@ -173,3 +174,72 @@ for (const form of document.querySelectorAll('form')) {
     logActivity(section, `Submitted ${id}`, fields);
   });
 }
+
+// ---- "You are at" board on top of the AI assistant (from the first VaatSathi build) ----
+const HERE = {
+  en: { at: 'You are at', choose: 'Choose your station', change: 'Change', closed: 'not open yet', of: 'stop' },
+  mr: { at: 'तुम्ही येथे आहात', choose: 'तुमचे स्टेशन निवडा', change: 'बदला', closed: 'अजून सुरू नाही', of: 'स्टेशन' },
+  hi: { at: 'आप यहाँ हैं', choose: 'अपना स्टेशन चुनें', change: 'बदलें', closed: 'अभी शुरू नहीं', of: 'स्टेशन' }
+};
+const ht = k => HERE[lang()][k] ?? HERE.en[k];
+function currentStationId() {
+  try { return JSON.parse(localStorage.getItem('vaatsathi-current-station') ?? 'null'); } catch { return null; }
+}
+function renderHere(id = currentStationId()) {
+  const host = document.getElementById('here-board');
+  if (!host) return;
+  const l = lang();
+  let active = null;
+  try { active = JSON.parse(localStorage.getItem('vaatsathi-line') ?? 'null'); } catch {}
+  const onLine = key => lines[key]?.stations.some(([stop]) => stop === id);
+  // interchanges (District Court) belong to several lines: prefer the line the rider has open
+  const lineId = id && (onLine(active) ? active : Object.keys(lines).find(onLine));
+  if (!lineId) {
+    host.replaceChildren(el('a', { class: 'here-empty', href: '#stations-board' }, '📍 ' + ht('choose') + ' →'));
+    return;
+  }
+  const stops = lines[lineId].stations.map(([stop]) => stop);
+  const i = stops.indexOf(id);
+  const names = [...new Set(['mr', 'hi', 'en'].map(x => stationName(id, x)))].filter(n => n !== stationName(id, l));
+  const neighbour = (stop, terminus, arrow) => el('div', { class: 'here-next' },
+    el('span', { class: 'here-arrow', 'aria-hidden': 'true' }, arrow),
+    el('span', {},
+      el('small', {}, stationName(terminus, l)),
+      el('b', {}, stop ? stationName(stop, l) + (isBoardable(stop) ? '' : ` (${ht('closed')})`) : '—')));
+  host.replaceChildren(
+    el('div', { class: 'here-top' },
+      el('div', {},
+        el('p', { class: 'here-label' }, ht('at') + ' · ' + lineName(lineId, l)),
+        el('h2', { class: 'here-name', lang: l }, stationName(id, l)),
+        el('p', { class: 'here-alt' }, names.join(' · '))),
+      el('div', { class: 'here-side' },
+        el('span', { class: 'here-count' }, `${String(i + 1).padStart(2, '0')}/${stops.length}`),
+        el('a', { class: 'here-change', href: '#stations-board' }, ht('change')))),
+    el('div', { class: 'here-grid' },
+      neighbour(stops[i - 1], stops[0], '↑'),
+      neighbour(stops[i + 1], stops[stops.length - 1], '↓')));
+}
+document.head.append(el('style', {}, `
+.here-board{margin:0 0 1rem;border:1px solid var(--line,#2a2a3a);border-radius:16px;overflow:hidden;background:var(--panel,#14141f)}
+.here-board:empty{display:none}
+.here-top{display:flex;justify-content:space-between;gap:.75rem;padding:.9rem 1rem .8rem;border-top:6px solid var(--theme,#ff7eb6)}
+.here-label{margin:0;font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#a1a1b5)}
+:lang(mr) .here-label,:lang(hi) .here-label{letter-spacing:normal;font-size:.82rem}
+.here-name{margin:.15rem 0 0;font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.05}
+.here-alt{margin:.25rem 0 0;color:var(--muted,#a1a1b5);font-size:.85rem}
+.here-side{display:flex;flex-direction:column;align-items:flex-end;gap:.5rem}
+.here-count{font-family:ui-monospace,monospace;border:1px solid var(--line,#2a2a3a);border-radius:8px;padding:.15rem .5rem;color:var(--muted,#a1a1b5)}
+.here-change{min-height:44px;display:inline-flex;align-items:center;padding:0 .8rem;border:1px solid var(--line,#2a2a3a);border-radius:10px;font-weight:700;text-decoration:none;color:var(--theme,#ff7eb6)}
+.here-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line,#2a2a3a)}
+.here-next{display:flex;gap:.5rem;align-items:center;padding:.55rem 1rem;min-height:52px}
+.here-next+.here-next{border-left:1px solid var(--line,#2a2a3a)}
+.here-next small{display:block;font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#a1a1b5)}
+.here-next b{display:block;font-size:.92rem}
+.here-arrow{color:var(--theme,#ff7eb6);font-weight:900;font-size:1.2rem}
+.here-empty{display:block;padding:1rem;font-weight:800;text-decoration:none;color:var(--theme,#ff7eb6)}
+`));
+renderHere();
+document.addEventListener('vaatsathi:station-confirmed', e => renderHere(e.detail));
+document.addEventListener('vaatsathi:station-auto', e => renderHere(e.detail?.id));
+for (const b of document.querySelectorAll('[data-line-choice]')) b.addEventListener('click', () => setTimeout(() => renderHere(), 0));
+new MutationObserver(() => renderHere()).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });

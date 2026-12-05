@@ -127,6 +127,31 @@ function readCrowd(station, lead = 0) {
   return crowdAt(station, nowMinute() + lead, { ...crowdOptions(), lead });
 }
 
+// Demo crowd profile (5 Dec). Pune Metro publishes no live crowd feed, so when there is no operator
+// reading and no rider report, the heatmap shows DEMO data: a weekday time-of-day pattern (peaks around
+// 09:15 and 18:30) weighted by station role, with small 5-minute changes. Always labelled "Demo data".
+// Weighting: District Court highest (interchange; ~25,000 of Line 3's ~50,000 day-one passenger movements,
+// Free Press Journal, Nov 2026), then IT hubs, other interchanges and termini.
+const DEMO_HUBS = { 'district-court': 1, 'hinjawadi-1': .9, 'hinjawadi-2-1': .85, 'hinjawadi-2-2': .8, wakad: .8,
+  'pink-shivajinagar': .85, shivajinagar: .85, swargate: .9, pcmc: .85, university: .75, 'balewadi-high-street': .75,
+  railway: .85, ramwadi: .7, vanaz: .7, maan: .65, deccan: .75, 'kalyani-nagar': .7 };
+let heatDemo = true;
+function demoCrowd(station, minute) {
+  if (!isBoardable(station)) return { score: null, source: 'Not open yet', at: null, count: 0 };
+  const local = ((minute % 1440) + 1440) % 1440;
+  const wave = (centre, width) => Math.max(0, 1 - Math.abs(local - centre) / width);
+  const peak = Math.max(wave(555, 85), wave(1110, 110), 0.25 * wave(810, 150), 0.12);
+  const weight = DEMO_HUBS[station] ?? 0.5;
+  const slot = Math.floor(local / 5);
+  const seed = Array.from(station).reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) % 9973, slot * 7919);
+  const jitter = (seed % 13) - 6;
+  return { score: Math.max(0, Math.min(100, Math.round(14 + weight * (26 + peak * 62) + jitter))), source: 'Demo data', at: null, count: 0 };
+}
+function heatReading(station, lead) {
+  const real = readCrowd(station, lead);
+  return real.score == null && heatDemo && !demo.enabled ? demoCrowd(station, nowMinute() + lead) : real;
+}
+
 function crowdTint(score) {
   return score == null ? 'unknown' : crowdLabel(score).toLowerCase();
 }
@@ -231,7 +256,7 @@ function renderNetwork() {
   const heatmap = element('heatmap');
   const focusedStation = heatmap.contains(document.activeElement) ? document.activeElement.dataset.station : null;
   heatmap.replaceChildren(...lines[line].stations.map(([stationId]) => {
-    const result = readCrowd(stationId, lead);
+    const result = heatReading(stationId, lead);
     const cell = button('', () => setStation(stationId));
     cell.className = 'heat-' + crowdTint(result.score);
     cell.dataset.station = stationId;
@@ -240,14 +265,16 @@ function renderNetwork() {
     return cell;
   }));
   if (focusedStation) [...heatmap.children].find(cell => cell.dataset.station === focusedStation)?.focus({ preventScroll: true });
-  const known = lines[line].stations.filter(([stationId]) => readCrowd(stationId, lead).score != null).length;
+  const real = lines[line].stations.filter(([stationId]) => readCrowd(stationId, lead).score != null).length;
   const heatNote = element('heat-note');
   if (heatNote) heatNote.textContent = demo.enabled
-    ? 'Simulated estimate from a typical weekday pattern (peaks around 08:45 and 18:00). Not live data.'
-    : known ? known + ' station(s) coloured from rider reports in the last 45 minutes. No operator crowd feed is connected.'
-      : 'No live crowd data yet: no operator feed is connected and no rider has reported crowding in the last 45 minutes. Report the crowd where you are, or preview a simulated estimate.';
+    ? 'Simulator is on: crowd levels are simulated. Not live data.'
+    : heatDemo
+      ? 'DEMO DATA, not live: Pune Metro publishes no live crowd feed. Colours follow a typical weekday pattern (peaks around 09:15 and 18:30), busiest at District Court and the Hinjawadi IT stops.' + (real ? ' ' + real + ' station(s) use real rider reports from the last 45 minutes.' : '')
+      : real ? real + ' station(s) coloured from rider reports in the last 45 minutes. No operator crowd feed is connected.'
+        : 'No live crowd data: no operator feed is connected and no rider has reported crowding in the last 45 minutes.';
   const heatButton = element('heat-toggle');
-  if (heatButton) heatButton.textContent = demo.enabled ? 'Show live data only' : 'Show typical-day estimate (simulated)';
+  if (heatButton) heatButton.textContent = heatDemo ? 'Hide demo data (real reports only)' : 'Show demo crowd data';
   const hazards = civicRows().filter(row => row.kind === 'hazard' && row.station === station && row.status !== 'resolved');
   element('hazards').textContent = hazards.length ? name(station) + ' · ' + hazards.length + ' ' +
     (demo.enabled ? 'simulated' : 'unverified') + ' street hazard report(s). Check conditions in person.' : 'No hazard report shown for the selected station.';
@@ -582,10 +609,9 @@ const actions = {
   // 5 Dec: heatmap was all "Unknown" without a live feed or rider reports. Let riders preview the
   // typical-day pattern from the existing simulator (always labelled "Simulated"), and switch back.
   heatEstimate() {
-    if (demo.enabled) { demo.enabled = false; render(); notice('Showing live crowd data only (operator feed and rider reports).'); return; }
-    setDemo();
+    heatDemo = !heatDemo;
     render();
-    notice('Showing a simulated typical-day crowd estimate. It is not live data.');
+    notice(heatDemo ? 'Showing demo crowd data. It is not live.' : 'Showing real rider reports only.');
   },
   peak() {
     setDemo();
