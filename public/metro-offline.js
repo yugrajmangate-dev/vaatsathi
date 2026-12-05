@@ -1,10 +1,10 @@
-const cacheName = 'vaatsathi-shell-v3.5.0'; // 5 Dec: merged teammate's themes/icons + our camera, location, 3D, history
+const cacheName = 'vaatsathi-shell-v3.7.0'; // 5 Dec: merged teammate's themes/icons + our camera, location, 3D, history
 const shell = [
   '/', '/app.js', '/strings.js', '/style.css', '/mobility.css', '/mobility.mjs', '/network.mjs',
   '/station-data.mjs', '/favicon.ico', '/favicon.png', '/icon.svg', '/apple-touch-icon.png',
   '/icon-192.png', '/icon-512.png', '/practice-sign.png', '/metro-hub.css', '/metro-hub.mjs',
   '/vaatsarthi-wordmark-dark.webp', '/vaatsarthi-wordmark-light.webp',
-  '/commute-core.mjs', '/metro.webmanifest', '/locate.mjs', '/history.mjs', '/hub-extras.mjs'
+  '/commute-core.mjs', '/metro.webmanifest', '/locate.mjs', '/history.mjs', '/hub-extras.mjs', '/chat.mjs'
 ];
 
 self.addEventListener('install', event => {

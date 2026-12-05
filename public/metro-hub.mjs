@@ -458,6 +458,67 @@ function renderCommunity() {
   element('data-status').textContent = 'Network feed: ' + network.status + ' · Community: ' +
     (shared.mode === 'shared' ? 'shared moderation enabled' : 'browser only') +
     ' · A feed requires a server-side connection configured by the site operator.';
+  renderDataPanel();
+}
+
+// ---- Data & simulator dashboard (5 Dec) ----
+let geminiLive = null;
+let locationState = 'unknown';
+const simLog = [];
+fetch('/api/status').then(r => r.json()).then(d => { geminiLive = Boolean(d.live); renderDataPanel(); }).catch(() => { geminiLive = false; renderDataPanel(); });
+navigator.permissions?.query({ name: 'geolocation' }).then(p => {
+  locationState = p.state;
+  renderDataPanel();
+  p.onchange = () => { locationState = p.state; renderDataPanel(); };
+}).catch(() => {});
+function simNote(text) {
+  simLog.unshift(clockLabel(nowMinute()) + ' · ' + text);
+  simLog.length = Math.min(simLog.length, 12);
+}
+function renderDataPanel() {
+  const cards = element('data-cards');
+  if (!cards) return;
+  const reports = civicRows().filter(row => row.kind === 'crowd' && now() - row.at <= 45 * 60000).length;
+  const card = (state, title, text) => {
+    const box = node('div');
+    box.className = 'v3-data-card';
+    const dot = node('span');
+    dot.className = 'v3-dot ' + state;
+    const body = node('div');
+    body.append(node('b', title), node('small', text));
+    box.append(dot, body);
+    return box;
+  };
+  cards.replaceChildren(
+    card(geminiLive ? 'ok' : geminiLive === false ? 'off' : '', 'Gemini AI',
+      geminiLive ? 'Connected · gemini-3.8-flash + TTS (busy today: answers in 5–30 s)' : geminiLive === false ? 'No server key: practice sign and Maps links still work' : 'Checking…'),
+    card(network.status === 'connected' || network.status === 'live' ? 'ok' : network.status === 'unavailable' ? 'off' : 'warn', 'Operator network feed',
+      network.status === 'unconfigured' ? 'Not connected: Pune Metro publishes no public live feed' : 'Status: ' + network.status),
+    card(demo.enabled ? 'warn' : heatDemo ? 'warn' : reports ? 'ok' : '', 'Crowd data',
+      demo.enabled ? 'Simulator is driving crowd levels' : (heatDemo ? 'Demo data shown (labelled)' : 'Real reports only') + ' · ' + reports + ' rider report(s) in 45 min'),
+    card(shared.mode === 'shared' ? 'ok' : 'warn', 'Community and reports',
+      shared.mode === 'shared' ? 'Shared moderation queue enabled' : 'Kept on this device (no shared store configured)'),
+    card(locationState === 'granted' ? 'ok' : locationState === 'denied' ? 'off' : 'warn', 'Your location',
+      locationState === 'granted' ? 'Allowed · auto-detects your station and line' : locationState === 'denied' ? 'Blocked in browser settings' : 'Asks when needed'),
+    card('ok', 'Station data', '3 lines · Pink Line 23 stations (19 open) · Wikidata, Wikipedia, OpenStreetMap')
+  );
+  const pill = element('sim-state');
+  if (pill) {
+    const delays = Object.values(demo.lines).filter(l => l.state === 'delayed').length;
+    const stops = Object.values(demo.lines).filter(l => l.state === 'suspended').length;
+    const spikes = Object.keys(demo.bumps).length;
+    pill.textContent = demo.enabled
+      ? ['ON', clockLabel(nowMinute()), delays && delays + ' delay(s)', stops && stops + ' suspended', spikes && spikes + ' spike(s)'].filter(Boolean).join(' · ')
+      : 'Off · real data';
+    pill.classList.toggle('on', demo.enabled);
+  }
+  const clock = element('sim-clock');
+  if (clock && document.activeElement !== clock) {
+    clock.value = String(Math.round(nowMinute() / 15) * 15);
+    element('sim-clock-out').textContent = clockLabel(Number(clock.value));
+  }
+  const logList = element('sim-log');
+  if (logList) logList.replaceChildren(...simLog.map(line => node('li', line)));
 }
 
 function render() {
@@ -661,9 +722,23 @@ const actions = {
   }
 };
 
+element('sim-clock')?.addEventListener('input', event => {
+  setDemo();
+  demo.time = Number(event.target.value);
+  element('sim-clock-out').textContent = clockLabel(demo.time);
+  render();
+});
+element('sim-clock')?.addEventListener('change', event => { simNote('Time set to ' + clockLabel(Number(event.target.value))); renderDataPanel(); });
+
 root.addEventListener('click', event => {
   const action = event.target.closest('[data-v3-action]')?.dataset.v3Action;
-  if (Object.hasOwn(actions, action || '')) actions[action]();
+  if (Object.hasOwn(actions, action || '')) {
+    const line = element('demo-line')?.value;
+    const labels = { peak: 'Morning peak (08:30)', delay: '15-min delay on ' + lineName(line, lang()), suspend: lineName(line, lang()) + ' suspended',
+      spike: 'Crowd spike at ' + name(selectedStation()), incident: 'Lift incident at ' + name(selectedStation()), reset: 'Simulation reset' };
+    actions[action]();
+    if (labels[action]) { if (action === 'reset') simLog.length = 0; simNote(labels[action]); renderDataPanel(); }
+  }
   const level = event.target.closest('[data-crowd]')?.dataset.crowd;
   if (level) {
     const key = selectedStation();

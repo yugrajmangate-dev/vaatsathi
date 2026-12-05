@@ -40,6 +40,7 @@ const staticFiles = {
   '/locate.mjs': ['locate.mjs', 'text/javascript; charset=utf-8'],
   '/history.mjs': ['history.mjs', 'text/javascript; charset=utf-8'],
   '/hub-extras.mjs': ['hub-extras.mjs', 'text/javascript; charset=utf-8'],
+  '/chat.mjs': ['chat.mjs', 'text/javascript; charset=utf-8'],
   '/line-3d': ['line-3d.html', 'text/html; charset=utf-8'],
   '/line-3d.mjs': ['line-3d.mjs', 'text/javascript; charset=utf-8'],
   '/pink-line-stations.json': ['pink-line-stations.json', 'application/json; charset=utf-8'],

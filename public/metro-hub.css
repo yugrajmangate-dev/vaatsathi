@@ -55,3 +55,32 @@
 .v3-alert { position:sticky; bottom:.65rem; z-index:3; padding:.8rem; border:1px solid var(--theme); border-radius:.7rem; background:var(--paper); box-shadow:0 5px 20px #0006; }
 .v3-warning { color:#ffc281!important; }
 @media (max-width:690px) { .v3-network { grid-template-columns:1fr; } }
+
+/* ---- Data & simulator dashboard (5 Dec) ---- */
+.v3-data-lead{color:var(--muted);margin:.2rem 0 1rem}
+.v3-data-fine{font-size:.8rem;color:var(--muted)}
+.v3-data-cards{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));margin-bottom:.6rem}
+.v3-data-card{display:flex;gap:.6rem;align-items:flex-start;padding:.8rem;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.v3-data-card b{display:block;font-size:.95rem}
+.v3-data-card small{display:block;color:var(--muted);font-size:.78rem;line-height:1.35;margin-top:.15rem}
+.v3-dot{flex:none;width:.8rem;height:.8rem;margin-top:.3rem;border-radius:50%;background:#8a8aa0;box-shadow:0 0 0 4px color-mix(in srgb,#8a8aa0 25%,transparent)}
+.v3-dot.ok{background:#36c27a;box-shadow:0 0 0 4px color-mix(in srgb,#36c27a 25%,transparent)}
+.v3-dot.warn{background:#f5b83d;box-shadow:0 0 0 4px color-mix(in srgb,#f5b83d 25%,transparent)}
+.v3-dot.off{background:#ff6b6b;box-shadow:0 0 0 4px color-mix(in srgb,#ff6b6b 25%,transparent)}
+.v3-sim{margin-top:1.2rem;padding:1rem;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--theme) 6%,var(--panel))}
+.v3-sim-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.v3-sim-head h4{margin:0}
+.v3-sim-pill{font-size:.8rem;font-weight:800;padding:.3rem .7rem;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.v3-sim-pill.on{color:#1a0b12;background:var(--theme);border-color:var(--theme)}
+.v3-sim-clock,.v3-sim-line{display:block;margin-top:.9rem;font-weight:600}
+.v3-sim-clock-row{display:flex;align-items:center;gap:.8rem;margin-top:.35rem}
+.v3-sim-clock input{flex:1;accent-color:var(--theme);min-height:32px}
+.v3-sim-clock output{font-family:ui-monospace,monospace;font-size:1.3rem;font-weight:800;color:var(--theme);min-width:4.2ch}
+.v3-sim-line select{display:block;margin-top:.35rem}
+.v3-sim-grid{display:grid;gap:.55rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));margin-top:1rem}
+.v3 .v3-sim-grid button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:.55rem;align-items:center;text-align:left;min-height:64px;padding:.6rem .75rem;border-radius:12px}
+.v3-sim-grid button span{grid-row:1 / span 2;font-size:1.3rem}
+.v3-sim-grid button small{color:var(--muted);font-size:.74rem;font-weight:500}
+.v3-sim-reset{border-style:dashed!important}
+.v3-sim-log{margin:.9rem 0 0;padding-left:1.2rem;font-size:.82rem;color:var(--muted);max-height:8.5rem;overflow:auto}
+.v3-sim-log:empty{display:none}

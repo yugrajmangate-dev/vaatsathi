@@ -8,11 +8,13 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { logActivity } from '/history.mjs';
+import { lines as NET } from '/network.mjs';
+import { stationCoordinates } from '/station-data.mjs';
 
 const T = {
-  en: { ride: 'Ride the train', overview: 'Overview', sub: '3D', hint: 'Tap a station · drag to rotate · pinch to zoom', ask: 'Ask VaatSathi here', plan: 'Plan a trip', closed: 'Not open yet', back: '← VaatSathi' },
-  mr: { ride: 'गाडीतून प्रवास', overview: 'संपूर्ण लाईन', sub: '3D नकाशा', hint: 'स्टेशनवर टॅप करा · फिरवण्यासाठी ओढा · झूम करा', ask: 'इथे वाटसाथीला विचारा', plan: 'प्रवास ठरवा', closed: 'अजून सुरू नाही', back: '← वाटसाथी' },
-  hi: { ride: 'ट्रेन में सफ़र', overview: 'पूरी लाइन', sub: '3D नक्शा', hint: 'स्टेशन पर टैप करें · घुमाने के लिए खींचें · ज़ूम करें', ask: 'यहाँ वाटसाथी से पूछें', plan: 'यात्रा तय करें', closed: 'अभी शुरू नहीं', back: '← वाटसाथी' }
+  en: { goto: 'Go to station', tour: 'Tour the line', stopTour: 'Stop tour', prev: 'Towards Maan', next: 'Towards District Court', network: 'Purple & Blue lines meet the Pink Line at District Court', ride: 'Ride the train', overview: 'Overview', sub: '3D', hint: 'Tap a station · drag to rotate · pinch to zoom', ask: 'Ask VaatSathi here', plan: 'Plan a trip', closed: 'Not open yet', back: '← VaatSathi' },
+  mr: { goto: 'स्टेशनवर जा', tour: 'लाईनची सफर', stopTour: 'सफर थांबवा', prev: 'माणकडे', next: 'जिल्हा न्यायालयाकडे', network: 'जांभळी व निळी लाईन जिल्हा न्यायालय येथे पिंक लाईनला मिळतात', ride: 'गाडीतून प्रवास', overview: 'संपूर्ण लाईन', sub: '3D नकाशा', hint: 'स्टेशनवर टॅप करा · फिरवण्यासाठी ओढा · झूम करा', ask: 'इथे वाटसाथीला विचारा', plan: 'प्रवास ठरवा', closed: 'अजून सुरू नाही', back: '← वाटसाथी' },
+  hi: { goto: 'स्टेशन पर जाएँ', tour: 'लाइन की सैर', stopTour: 'सैर रोकें', prev: 'माण की ओर', next: 'ज़िला न्यायालय की ओर', network: 'पर्पल और ब्लू लाइन ज़िला न्यायालय पर पिंक लाइन से मिलती हैं', ride: 'ट्रेन में सफ़र', overview: 'पूरी लाइन', sub: '3D नक्शा', hint: 'स्टेशन पर टैप करें · घुमाने के लिए खींचें · ज़ूम करें', ask: 'यहाँ वाटसाथी से पूछें', plan: 'यात्रा तय करें', closed: 'अभी शुरू नहीं', back: '← वाटसाथी' }
 };
 let lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('vaatsathi-language') || 'mr';
 if (!T[lang]) lang = 'mr';
@@ -146,6 +148,25 @@ scene.add(new THREE.GridHelper(90, 130, '#191924', '#13131b'));
     new THREE.MeshBasicMaterial({ color: PINK })));
 }
 
+// the rest of the metro network (Purple Line 1, Blue Line 2), same projection, meeting at District Court
+const project = (lat, lng) => new THREE.Vector3((lng - lng0) * Math.cos(lat0 * Math.PI / 180) * 20 / span, 0, -(lat - lat0) * 20 / span);
+for (const [key, color] of [['purple', '#a78bfa'], ['blue', '#38bdf8']]) {
+  const pts = NET[key].stations.map(([id]) => stationCoordinates[id]).filter(Boolean).map(([la, lo]) => project(la, lo).setY(DECK_Y - 0.12));
+  if (pts.length < 2) continue;
+  const route = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(route, 360, 0.045, 6, false), new THREE.MeshBasicMaterial({ color })));
+  const dotGeo = new THREE.SphereGeometry(0.1, 14, 14);
+  const dotMat = new THREE.MeshBasicMaterial({ color });
+  const pierMat = new THREE.MeshStandardMaterial({ color: '#5d5d6a', roughness: 0.9 });
+  pts.forEach(p => {
+    const dot = new THREE.Mesh(dotGeo, dotMat);
+    dot.position.copy(p);
+    const pier = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, p.y, 6), pierMat);
+    pier.position.set(p.x, p.y / 2, p.z);
+    scene.add(dot, pier);
+  });
+}
+
 // stations: platform, canopy, lit canopy edge, invisible tap target, DOM label
 const samples = curve.getSpacedPoints(800);
 const stationNodes = STATIONS.map((s, i) => {
@@ -170,7 +191,7 @@ const stationNodes = STATIONS.map((s, i) => {
   const label = document.createElement('div');
   label.className = 'label' + (s.isOpen ? '' : ' closed');
   document.getElementById('labels').appendChild(label);
-  return { s, g, edgeMat, hit, label };
+  return { s, g, edgeMat, hit, label, u: best };
 });
 
 // light beam above every open station (cyan when focused), visible from the overview
@@ -227,6 +248,8 @@ const train = [0, 1, 2].map((_, carIndex) => {
 
 // --- interaction -------------------------------------------------------------------------
 let focus = -1;
+let tour = false;
+let tourTimer = null;
 let ride = false;
 let intro = reduced ? 1 : 0; // 0 → 1 cinematic fly-in
 const card = document.getElementById('card');
@@ -240,6 +263,13 @@ function applyLang() {
   document.getElementById('card-plan').textContent = T[lang].plan;
   document.getElementById('btn-ride').textContent = T[lang].ride;
   document.getElementById('btn-overview').textContent = T[lang].overview;
+  document.getElementById('btn-tour').textContent = tour ? T[lang].stopTour : T[lang].tour;
+  document.getElementById('goto-label').textContent = T[lang].goto;
+  document.getElementById('network-note').textContent = T[lang].network;
+  const pick = document.getElementById('goto');
+  pick.replaceChildren(new Option('—', ''), ...STATIONS.map((st, k) => new Option(`${String(st.order).padStart(2, '0')} · ${nameOf(st)}${st.isOpen ? '' : ' (' + T[lang].closed + ')'}`, String(k))));
+  if (focus >= 0) pick.value = String(focus);
+  stripDots.forEach((dot, k) => dot.setAttribute('aria-label', nameOf(STATIONS[k])));
   stationNodes.forEach(({ s, label }) => {
     label.innerHTML = '';
     label.append(nameOf(s));
@@ -255,14 +285,18 @@ function showCard(i) {
   const nm = document.getElementById('card-name');
   nm.textContent = nameOf(s); nm.lang = lang;
   document.getElementById('card-alt').textContent = [...new Set([s.name_mr, s.name_hi, s.name_en])].join(' · ');
+  const prev = STATIONS[i - 1], nxt = STATIONS[i + 1];
+  document.getElementById('card-next').textContent = [prev && `↑ ${T[lang].prev}: ${nameOf(prev)}`, nxt && `↓ ${T[lang].next}: ${nameOf(nxt)}`].filter(Boolean).join('   ');
   const q = encodeURIComponent(s.name_en);
   document.getElementById('card-ask').href = `/?station=${q}#sign-assistant`;
   document.getElementById('card-plan').href = `/?station=${q}#journey`;
   card.classList.add('open');
 }
-function setFocus(i) {
+function setFocus(i, quiet = false) {
   focus = i;
-  logActivity('line3d', 'Explored station in 3D', { station: STATIONS[i].name_en });
+  if (!quiet) { stopTour(); logActivity('line3d', 'Explored station in 3D', { station: STATIONS[i].name_en }); }
+  document.getElementById('goto').value = String(i);
+  stripDots.forEach((dot, k) => dot.classList.toggle('on', k === i));
   controls.autoRotate = false;
   ride = false;
   stationNodes.forEach((n, k) => { n.edgeMat.color.copy(k === i ? CYAN : n.s.isOpen ? PINK : GREY); n.beamMat.color.copy(k === i ? CYAN : n.s.isOpen ? PINK : GREY); n.beamMat.opacity = k === i ? 0.55 : n.s.isOpen ? 0.28 : 0.1; });
@@ -273,6 +307,41 @@ document.querySelectorAll('.langs button').forEach(b => b.addEventListener('clic
   try { localStorage.setItem('vaatsathi-language', lang); } catch {}
   applyLang();
 }));
+
+// bottom line strip: every station at its true position along the line, the train moving on it
+const strip = document.getElementById('strip-dots');
+const stripTrain = document.getElementById('strip-train');
+const stripDots = stationNodes.map((n, k) => {
+  const dot = document.createElement('button');
+  dot.type = 'button';
+  dot.className = 'strip-dot' + (n.s.isOpen ? '' : ' closed') + (k === 0 || k === STATIONS.length - 1 ? ' end' : '');
+  dot.style.left = (n.u * 100).toFixed(2) + '%';
+  dot.addEventListener('click', () => setFocus(k));
+  strip.append(dot);
+  return dot;
+});
+document.getElementById('goto').addEventListener('change', e => { if (e.target.value !== '') setFocus(Number(e.target.value)); });
+
+// tour: visit every open station in order
+function stopTour() {
+  if (!tour) return;
+  tour = false;
+  clearInterval(tourTimer);
+  document.getElementById('btn-tour').textContent = T[lang].tour;
+}
+document.getElementById('btn-tour').addEventListener('click', () => {
+  if (tour) return stopTour();
+  tour = true;
+  ride = false;
+  document.getElementById('btn-tour').textContent = T[lang].stopTour;
+  const open = STATIONS.map((st, k) => (st.isOpen ? k : -1)).filter(k => k >= 0);
+  let step = Math.max(0, open.indexOf(focus) + 1);
+  const go = () => { setFocus(open[step % open.length], true); step++; };
+  go();
+  tourTimer = setInterval(go, reduced ? 4000 : 3200);
+  logActivity('line3d', 'Toured the line in 3D');
+});
+canvas.addEventListener('pointerdown', () => stopTour());
 
 const ray = new THREE.Raycaster();
 const ptr = new THREE.Vector2();
@@ -306,6 +375,8 @@ renderer.setAnimationLoop(() => {
   // train shuttles Maan ↔ District Court
   const u = reduced ? 0.42 : (t * 0.018) % 1;
   const head = u < 0.5 ? u * 2 : 2 - u * 2, dir = u < 0.5 ? 1 : -1;
+  stripTrain.style.left = (head * 100).toFixed(2) + '%';
+  stripTrain.classList.toggle('back', dir < 0);
   train.forEach((car, i) => {
     const at = THREE.MathUtils.clamp(head - dir * i * 0.26 / length, 0.001, 0.999);
     const p = curve.getPointAt(at), tan = curve.getTangentAt(at);
@@ -332,9 +403,9 @@ renderer.setAnimationLoop(() => {
     controls.target.set(THREE.MathUtils.lerp(start.x, 0, e), 0, THREE.MathUtils.lerp(start.z, 0, e));
   }
   // ride the train: chase camera behind the first car
-  const wantBloom = ride ? 0.35 : 0.85;
+  const wantBloom = ride ? 0.35 : focus >= 0 ? 0.45 : 0.85; // softer glow close up
   bloom.strength += (wantBloom - bloom.strength) * Math.min(1, dt * 3);
-  stationNodes.forEach(n => { n.g.children[n.g.children.length - 1].visible = !ride; });
+  stationNodes.forEach((n, k) => { n.g.children[n.g.children.length - 1].visible = !ride && (focus < 0 || Math.abs(k - focus) > 1 || k === focus); });
   if (ride) {
     const head = train[0];
     const back = new THREE.Vector3(0.12, 0.3, -0.85).applyEuler(head.rotation).add(head.position);
@@ -372,6 +443,7 @@ renderer.setAnimationLoop(() => {
 
 // ride / overview buttons
 document.getElementById('btn-ride').addEventListener('click', () => {
+  stopTour();
   ride = !ride;
   focus = -1;
   card.classList.remove('open');
@@ -380,6 +452,7 @@ document.getElementById('btn-ride').addEventListener('click', () => {
   logActivity('line3d', ride ? 'Rode the train in 3D' : 'Stopped riding');
 });
 document.getElementById('btn-overview').addEventListener('click', () => {
+  stopTour();
   ride = false;
   focus = -1;
   intro = reduced ? 1 : 0;

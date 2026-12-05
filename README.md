@@ -24,6 +24,7 @@ A Marathi / Hindi / English companion for first-time, elderly, low-literacy and 
 **Ask (the core flow)**
 - **Read a sign:** add a photo or use the live **camera** (back camera on phones), speak or type a question. Gemini reads the sign and answers with one short next step and a reason.
 - **Hear it:** the next step is **read aloud automatically** in the rider's language (Gemini TTS, with the phone's own voice as a fallback). A switch turns this off.
+- **Chat assistant:** a chat button in the bottom-right corner of every screen, including 3D. Ask anything about your trip in मराठी / हिंदी / English. It knows your station and line, and reads replies aloud.
 - **Practice sign:** a labelled sample works without any API call.
 - **Step-free:** "I need a step-free route" sends the need to Gemini, which is told never to certify a route as step-free and to point to station staff instead.
 
@@ -39,8 +40,13 @@ A Marathi / Hindi / English companion for first-time, elderly, low-literacy and 
 - **Tickets:** VaatSathi does not sell tickets. It opens the official channels reported for Pune Metro: WhatsApp QR booking (+91 94201 01990), the Pune Metro app, and counters / ticket machines / NCMC card. Confirm in the official app before paying.
 
 **See the network**
-- **Pink Line 3D:** an elevated viaduct through a night city, with glow, station light beams, traffic, a three-car train, "Ride the train" and tap-to-fly to any station. It is linked back to the assistant for that station.
+- **Pink Line 3D:**
+  - **Scene:** an elevated viaduct through a night city, with glow, station light beams, traffic and a three-car train. The Purple and Blue lines join it at the District Court interchange.
+  - **Controls:** a "Go to station" picker, "Tour the line" (station by station), "Ride the train", and tap-to-fly.
+  - **Line strip:** shows every stop and the train moving.
+  - **Station card:** the next stops in each direction, linked back to the assistant for that station.
 - **Crowd heatmap:** Pune Metro publishes no live crowd feed, so the heatmap shows **demo data, clearly labelled**. It follows a typical weekday pattern (peaks around 09:15 and 18:30), busiest at District Court and the Hinjawadi IT stops. Real rider reports from the last 45 minutes take precedence, and an operator feed can be connected (`VAATSATHI_CROWD_FEED_URL`).
+- **Data and simulator dashboard:** live status of every data source (Gemini, operator feed, crowd data, community, location, station data). Plus a **time machine** slider to rehearse any hour of the day, scenario cards (morning peak, delay, suspension, crowd spike, lift incident) and a simulation log. Simulation never touches real data.
 - **Safety and station support:** issue logging and a community board (lost and found, travel buddies), with personal data filtered out.
 
 **Everything else**

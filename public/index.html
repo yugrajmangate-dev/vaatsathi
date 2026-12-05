@@ -16,6 +16,7 @@
   <script type="module" src="/app.js"></script>
   <script type="module" src="/metro-hub.mjs"></script>
   <script type="module" src="/hub-extras.mjs"></script>
+  <script type="module" src="/chat.mjs"></script>
 <style>
 body.module-shell { --sidebar-width: 252px; }
 #module-sidebar { position:fixed; inset:var(--module-header,76px) auto 0 0; width:min(var(--sidebar-width),88vw); box-shadow:8px 12px 35px #0008; overflow-y:auto; overscroll-behavior:contain; border-right:1px solid var(--line); background:var(--paper); background:color-mix(in srgb, var(--paper) 58%, transparent); z-index:5; }
@@ -575,18 +576,31 @@ html:not([data-theme=light]) .brand-wordmark--light {
 
       <section class="mobility-card" id="hub-data" aria-labelledby="hub-data-title">
         <h3 id="hub-data-title">Data connections and simulator</h3>
-        <p id="v3-data-status"></p>
-        <div class="v3-actions">
-          <button type="button" data-v3-action="refresh">Check data connections</button>
-          <label>Simulated corridor<select id="v3-demo-line"><option value="purple">Purple</option><option value="blue">Blue</option><option value="pink">Pink</option></select></label>
-          <button type="button" data-v3-action="peak">Simulate morning peak</button>
-          <button type="button" data-v3-action="delay">Add simulated delay</button>
-          <button type="button" data-v3-action="suspend">Simulate suspension</button>
-          <button type="button" data-v3-action="spike">Simulate station crowding</button>
-          <button type="button" data-v3-action="incident">Simulate an incident</button>
-          <button type="button" data-v3-action="reset">Exit and reset simulation</button>
+        <p class="v3-data-lead">What VaatSathi is connected to right now, and a sandbox to rehearse busy days. Simulation never touches real data.</p>
+        <div id="v3-data-cards" class="v3-data-cards" aria-live="polite"></div>
+        <p id="v3-data-status" class="v3-data-fine"></p>
+        <div class="v3-actions"><button type="button" data-v3-action="refresh">↻ Check data connections</button></div>
+
+        <div class="v3-sim">
+          <div class="v3-sim-head">
+            <h4>Simulator</h4>
+            <span id="v3-sim-state" class="v3-sim-pill">Off · real data</span>
+          </div>
+          <label class="v3-sim-clock">Time machine (simulated Pune time)
+            <span class="v3-sim-clock-row"><input type="range" id="v3-sim-clock" min="300" max="1410" step="15" value="510"><output id="v3-sim-clock-out">08:30</output></span>
+          </label>
+          <label class="v3-sim-line">Corridor for delays and suspensions<select id="v3-demo-line"><option value="purple">Purple</option><option value="blue">Blue</option><option value="pink" selected>Pink</option></select></label>
+          <div class="v3-sim-grid">
+            <button type="button" data-v3-action="peak"><span aria-hidden="true">☀</span><strong>Morning peak</strong><small>08:30 rush, crowd-aware route</small></button>
+            <button type="button" data-v3-action="delay"><span aria-hidden="true">⏱</span><strong>Add 15-min delay</strong><small>On the chosen corridor</small></button>
+            <button type="button" data-v3-action="suspend"><span aria-hidden="true">⛔</span><strong>Suspend corridor</strong><small>Forces a replan</small></button>
+            <button type="button" data-v3-action="spike"><span aria-hidden="true">▲</span><strong>Crowd spike</strong><small>At the selected station</small></button>
+            <button type="button" data-v3-action="incident"><span aria-hidden="true">✚</span><strong>Lift incident</strong><small>Step-free help request</small></button>
+            <button type="button" data-v3-action="reset" class="v3-sim-reset"><span aria-hidden="true">↺</span><strong>Exit and reset</strong><small>Back to real data</small></button>
+          </div>
+          <ol id="v3-sim-log" class="v3-sim-log" aria-label="Simulation log"></ol>
         </div>
-        <p>Simulation is isolated to this tab. Shared entries and operator readings are kept separate.</p>
+        <p class="v3-data-fine">Simulation is isolated to this tab. Shared entries and operator readings are kept separate.</p>
       </section>
       <div id="v3-alert" class="v3-alert" role="status" hidden></div>
     </section>
