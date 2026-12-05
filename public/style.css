@@ -52,7 +52,7 @@ html:not([lang=en]) h1 em { font-style: normal; }
 .panel-heading h2 { margin: 0 0 5px; font-size: clamp(24px, 3.3vw, 32px); line-height: 1.15; letter-spacing: -.045em; }
 .panel-heading p { margin: 0 0 19px; color: var(--muted); line-height: 1.5; }
 .notice { color: #5f394b; background: #f6ecee; border-radius: 8px; padding: 9px 12px; margin: 0 0 14px; font-size: 13px; }
-.input-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 17px; }
+.input-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 17px; }
 .capture { display: flex; gap: 10px; align-items: center; min-height: 77px; min-width: 0; padding: 12px; border: 1px solid #e4d7de; border-radius: 13px; text-align: left; color: var(--ink); background: #fffaf9; cursor: pointer; }
 .capture:hover, .capture[aria-pressed=true] { border-color: var(--accent); background: #fbedf3; }
 .capture strong, .capture small { display: block; overflow-wrap: anywhere; }

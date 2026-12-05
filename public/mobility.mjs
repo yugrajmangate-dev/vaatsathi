@@ -5,7 +5,7 @@ import { locate } from '/locate.mjs';
 const copy = {
   en: {
     hero1:'Beyond stations.',hero2:'Towards destinations.',intro:'Plan your trip across Pune, compare the last mile and get help in the language you use every day.',start:'Plan my commute',signCta:'Read a sign',
-    replayIntro:'Replay intro',stationBoard:'Stations',stationCount:'stations',stationNote:'Tap a station to mark your location.',locateStation:'Find nearby station',confirmStation:'Use this station',clearStation:'Clear',currentStation:'Current station',checkService:'Check opening',interchange:'Interchange',gpsChecking:'Looking for a station near you…',gpsDenied:'Location permission is off. Allow it in browser settings or tap a station.',gpsNoMatch:'Couldn’t match your location to a nearby station. Tap a station to select it.',gpsSuggestion:'Nearby station',stopRoutes:'Routes',moreRoutes:'more',crowdStatus:'Crowd level',feederStatus:'Live feeders',unavailable:'Unavailable',stopHeading:'Nearby bus stops',stopUnavailable:'Nearby stop data is unavailable for this station.',scheduleSource:'PMPML timetable data · straight-line distances · not live',liveSource:'Open live bus tracker ↗',serviceInfo:'Service information',osm:'Station locations © OpenStreetMap contributors',
+    replayIntro:'Replay intro',stationBoard:'Stations',stationCount:'stations',stationNote:'Tap a station to mark your location.',locateStation:'Find nearby station',confirmStation:'Use this station',clearStation:'Clear',currentStation:'Current station',checkService:'Check opening',interchange:'Interchange',gpsChecking:'Looking for a station near you…',gpsDenied:'Location permission is off. Allow it in browser settings or tap a station.',gpsNoMatch:'Couldn’t match your location to a nearby station. Tap a station to select it.',gpsSuggestion:'Nearby station',autoDetected:'You are at',stopRoutes:'Routes',moreRoutes:'more',crowdStatus:'Crowd level',feederStatus:'Live feeders',unavailable:'Unavailable',stopHeading:'Nearby bus stops',stopUnavailable:'Nearby stop data is unavailable for this station.',scheduleSource:'PMPML timetable data · straight-line distances · not live',liveSource:'Open live bus tracker ↗',serviceInfo:'Service information',osm:'Station locations © OpenStreetMap contributors',
     linePicker:'Metro lines',lineInfo:'Metro line information',journey:'Plan your commute',journeySub:'See where to change trains, connect the first and last mile, and compare the cost of a regular trip.',
     origin:'Start address (optional)',destination:'Final destination (optional)',originHint:'e.g. Home or a landmark',destHint:'e.g. College or office',board:'Board at',leave:'Get off at',plan:'Build journey',saved:'Use saved trip',
     conditions:'Crowds and feeder buses',chooseStation:'Check a station',pmpml:'Live buses in Apli PMPML ↗',
@@ -25,7 +25,7 @@ const copy = {
   },
   mr: {
     hero1:'स्टेशनच्या पलीकडे.',hero2:'तुमच्या गंतव्यापर्यंत.',intro:'पुण्यातील संपूर्ण प्रवास ठरवा, स्टेशननंतरचा मार्ग निवडा आणि आपल्या भाषेत मदत मिळवा.',start:'प्रवास ठरवा',signCta:'फलक वाचा',
-    replayIntro:'प्रारंभ पुन्हा पाहा',stationBoard:'स्थानके',stationCount:'स्थानके',stationNote:'तुमचे स्थान निवडण्यासाठी स्टेशनवर टॅप करा.',locateStation:'जवळचे स्टेशन शोधा',confirmStation:'हे स्टेशन निवडा',clearStation:'काढा',currentStation:'सध्याचे स्टेशन',checkService:'सेवा तपासा',interchange:'बदल स्थानक',gpsChecking:'जवळचे स्टेशन शोधत आहोत…',gpsDenied:'लोकेशन परवानगी बंद आहे. ब्राउझर सेटिंगमध्ये परवानगी द्या किंवा स्टेशनवर टॅप करा.',gpsNoMatch:'जवळचे स्टेशन निश्चित झाले नाही. यादीतून स्टेशन निवडा.',gpsSuggestion:'जवळचे स्टेशन',stopRoutes:'बस मार्ग',moreRoutes:'आणखी',crowdStatus:'गर्दी',feederStatus:'थेट फीडर बस',unavailable:'उपलब्ध नाही',stopHeading:'जवळचे बस थांबे',stopUnavailable:'या स्टेशनजवळच्या बस थांब्यांची माहिती उपलब्ध नाही.',scheduleSource:'PMPML वेळापत्रक · सरळ रेषेतील अंतर · थेट माहिती नाही',liveSource:'थेट बस ट्रॅकर उघडा ↗',serviceInfo:'सेवेची माहिती',osm:'स्थानके © OpenStreetMap contributors',
+    replayIntro:'प्रारंभ पुन्हा पाहा',stationBoard:'स्थानके',stationCount:'स्थानके',stationNote:'तुमचे स्थान निवडण्यासाठी स्टेशनवर टॅप करा.',locateStation:'जवळचे स्टेशन शोधा',confirmStation:'हे स्टेशन निवडा',clearStation:'काढा',currentStation:'सध्याचे स्टेशन',checkService:'सेवा तपासा',interchange:'बदल स्थानक',gpsChecking:'जवळचे स्टेशन शोधत आहोत…',gpsDenied:'लोकेशन परवानगी बंद आहे. ब्राउझर सेटिंगमध्ये परवानगी द्या किंवा स्टेशनवर टॅप करा.',gpsNoMatch:'जवळचे स्टेशन निश्चित झाले नाही. यादीतून स्टेशन निवडा.',gpsSuggestion:'जवळचे स्टेशन',autoDetected:'तुम्ही येथे आहात',stopRoutes:'बस मार्ग',moreRoutes:'आणखी',crowdStatus:'गर्दी',feederStatus:'थेट फीडर बस',unavailable:'उपलब्ध नाही',stopHeading:'जवळचे बस थांबे',stopUnavailable:'या स्टेशनजवळच्या बस थांब्यांची माहिती उपलब्ध नाही.',scheduleSource:'PMPML वेळापत्रक · सरळ रेषेतील अंतर · थेट माहिती नाही',liveSource:'थेट बस ट्रॅकर उघडा ↗',serviceInfo:'सेवेची माहिती',osm:'स्थानके © OpenStreetMap contributors',
     linePicker:'मेट्रो मार्ग',lineInfo:'मेट्रो मार्गाची माहिती',journey:'तुमचा प्रवास ठरवा',journeySub:'मेट्रो कुठे बदलायची, स्टेशनपर्यंत आणि स्टेशनपासून कसे जायचे, आणि खर्च किती हे पाहा.',
     origin:'सुरुवातीचा पत्ता (ऐच्छिक)',destination:'अंतिम ठिकाण (ऐच्छिक)',originHint:'उदा. घर किंवा ओळखीचे ठिकाण',destHint:'उदा. कॉलेज किंवा कार्यालय',board:'या स्टेशनवर चढा',leave:'या स्टेशनवर उतरा',plan:'प्रवासाचा मार्ग पाहा',saved:'जतन केलेला प्रवास वापरा',
     conditions:'गर्दी आणि फीडर बस',chooseStation:'स्टेशन निवडा',pmpml:'Apli PMPML मध्ये थेट बस पाहा ↗',
@@ -45,7 +45,7 @@ const copy = {
   },
   hi: {
     hero1:'स्टेशन से आगे।',hero2:'आपकी मंज़िल तक।',intro:'पुणे में अपना पूरा सफ़र तय करें, स्टेशन के बाद का रास्ता चुनें और अपनी भाषा में मदद पाएँ।',start:'सफ़र की योजना बनाएँ',signCta:'बोर्ड पढ़ें',
-    replayIntro:'शुरुआत फिर देखें',stationBoard:'स्टेशन',stationCount:'स्टेशन',stationNote:'अपनी जगह चुनने के लिए स्टेशन पर टैप करें।',locateStation:'पास का स्टेशन खोजें',confirmStation:'यह स्टेशन चुनें',clearStation:'हटाएँ',currentStation:'मौजूदा स्टेशन',checkService:'सेवा जाँचें',interchange:'इंटरचेंज',gpsChecking:'आपके पास स्टेशन खोज रहे हैं…',gpsDenied:'लोकेशन की अनुमति बंद है। ब्राउज़र सेटिंग में अनुमति दें या स्टेशन पर टैप करें।',gpsNoMatch:'पास का स्टेशन तय नहीं हो सका। सूची से अपना स्टेशन चुनें।',gpsSuggestion:'पास का स्टेशन',stopRoutes:'बस रूट',moreRoutes:'और',crowdStatus:'भीड़',feederStatus:'लाइव फ़ीडर',unavailable:'उपलब्ध नहीं',stopHeading:'पास के बस स्टॉप',stopUnavailable:'इस स्टेशन के पास के बस स्टॉप की जानकारी उपलब्ध नहीं है।',scheduleSource:'PMPML समय-सारणी · सीधी दूरी · लाइव जानकारी नहीं',liveSource:'लाइव बस ट्रैकर खोलें ↗',serviceInfo:'सेवा की जानकारी',osm:'स्टेशन © OpenStreetMap contributors',
+    replayIntro:'शुरुआत फिर देखें',stationBoard:'स्टेशन',stationCount:'स्टेशन',stationNote:'अपनी जगह चुनने के लिए स्टेशन पर टैप करें।',locateStation:'पास का स्टेशन खोजें',confirmStation:'यह स्टेशन चुनें',clearStation:'हटाएँ',currentStation:'मौजूदा स्टेशन',checkService:'सेवा जाँचें',interchange:'इंटरचेंज',gpsChecking:'आपके पास स्टेशन खोज रहे हैं…',gpsDenied:'लोकेशन की अनुमति बंद है। ब्राउज़र सेटिंग में अनुमति दें या स्टेशन पर टैप करें।',gpsNoMatch:'पास का स्टेशन तय नहीं हो सका। सूची से अपना स्टेशन चुनें।',gpsSuggestion:'पास का स्टेशन',autoDetected:'आप यहाँ हैं',stopRoutes:'बस रूट',moreRoutes:'और',crowdStatus:'भीड़',feederStatus:'लाइव फ़ीडर',unavailable:'उपलब्ध नहीं',stopHeading:'पास के बस स्टॉप',stopUnavailable:'इस स्टेशन के पास के बस स्टॉप की जानकारी उपलब्ध नहीं है।',scheduleSource:'PMPML समय-सारणी · सीधी दूरी · लाइव जानकारी नहीं',liveSource:'लाइव बस ट्रैकर खोलें ↗',serviceInfo:'सेवा की जानकारी',osm:'स्टेशन © OpenStreetMap contributors',
     linePicker:'मेट्रो लाइनें',lineInfo:'मेट्रो लाइन की जानकारी',journey:'अपने सफ़र की योजना बनाएँ',journeySub:'देखें कि मेट्रो कहाँ बदलें, स्टेशन तक और स्टेशन से आगे कैसे जाएँ, और खर्च कितना है।',
     origin:'शुरुआती पता (वैकल्पिक)',destination:'आखिरी मंज़िल (वैकल्पिक)',originHint:'जैसे घर या कोई पहचान',destHint:'जैसे कॉलेज या दफ़्तर',board:'इस स्टेशन से चढ़ें',leave:'इस स्टेशन पर उतरें',plan:'सफ़र का रास्ता देखें',saved:'सहेजा हुआ सफ़र खोलें',
     conditions:'भीड़ और फ़ीडर बसें',chooseStation:'स्टेशन चुनें',pmpml:'Apli PMPML में लाइव बसें देखें ↗',
@@ -84,6 +84,8 @@ if (!Object.hasOwn(lines, active)) active = 'pink';
 let currentStation = storage.get('current-station');
 if (!isBoardable(currentStation)) currentStation = null;
 let gpsSuggestion;
+let manualPickAt = 0;
+let autoTracking = false;
 let locationStatus;
 let selectedTrip;
 let latestCost;
@@ -159,7 +161,7 @@ function renderStationTrack(animate) {
     if (available) {
       cell.type = 'button';
       cell.setAttribute('aria-pressed',String(selected));
-      cell.addEventListener('click', () => pinStation(id, { focus:true }));
+      cell.addEventListener('click', () => { manualPickAt = Date.now(); pinStation(id, { focus:true }); });
     } else row.classList.add('service-check');
     if (selected) row.classList.add('current-station');
     if (selected && animate) row.classList.add('station-pop');
@@ -272,6 +274,28 @@ function locateCurrentStation() {
       return closest ? finish(closest) : finish(undefined, 'gpsNoMatch');
     }
   });
+}
+
+// Auto-detect (added 5 Dec): on load, watch the rider's position. When the fix is clearly at a
+// station (strict 330 m match), select that station and switch to its line automatically, and keep
+// updating while the rider travels. A station the rider tapped by hand wins for 10 minutes.
+// Between stations nothing is changed automatically; "Find nearby station" still suggests the closest.
+function startAutoDetect() {
+  if (autoTracking || !navigator.geolocation) return;
+  autoTracking = true;
+  let lastAuto;
+  navigator.geolocation.watchPosition(({ coords }) => {
+    if (Date.now() - manualPickAt < 10 * 60 * 1000) return;
+    const nearby = nearbyStation(coords.latitude, coords.longitude, Math.min(coords.accuracy, 140));
+    if (!nearby || !isBoardable(nearby.id) || nearby.id === currentStation || nearby.id === lastAuto) return;
+    lastAuto = nearby.id;
+    pinStation(nearby.id);
+    locationStatus = undefined;
+    gpsSuggestion = undefined;
+    const bar = byId('station-status');
+    bar.textContent = `📍 ${m('autoDetected')}: ${station(nearby.id)} · ${line(active)}`;
+    document.dispatchEvent(new CustomEvent('vaatsathi:station-auto', { detail: { id: nearby.id, line: active } }));
+  }, err => { if (err?.code === 1) autoTracking = false; }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
 }
 export function setMobilityLanguage(next) {
   locale = next;
@@ -514,8 +538,9 @@ function civicSummary() {
 export function initMobility(nextLocale) {
   setMobilityLanguage(nextLocale);
   byId('locate-station').addEventListener('click', locateCurrentStation);
+  startAutoDetect();
   byId('confirm-station').addEventListener('click', () => {
-    if (gpsSuggestion) pinStation(gpsSuggestion.id, { focus:true });
+    if (gpsSuggestion) { manualPickAt = Date.now(); pinStation(gpsSuggestion.id, { focus:true }); }
   });
   byId('clear-station').addEventListener('click', () => {
     currentStation = null;

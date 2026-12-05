@@ -154,6 +154,62 @@ async function preparePhoto(file) {
     bitmap.close();
   }
 }
+// Live camera (added 5 Dec): getUserMedia viewfinder, back camera first; capture → same photo pipeline.
+const cameraDialog = byId('camera-dialog');
+const cameraVideo = byId('camera-video');
+let cameraStream;
+let facing = 'environment';
+const cameraStatus = key => { byId('camera-status').textContent = key ? t(key) : ''; };
+function stopCamera() {
+  cameraStream?.getTracks().forEach(track => track.stop());
+  cameraStream = undefined;
+  cameraVideo.srcObject = null;
+}
+async function startCamera() {
+  stopCamera();
+  cameraStatus('cameraStarting');
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    cameraVideo.srcObject = cameraStream;
+    await cameraVideo.play().catch(() => {});
+    cameraStatus();
+  } catch {
+    cameraStatus('cameraDenied');
+  }
+}
+byId('open-camera').addEventListener('click', () => {
+  if (!navigator.mediaDevices?.getUserMedia) return photo.click(); // no live camera: fall back to the picker
+  cameraDialog.showModal();
+  startCamera();
+});
+byId('camera-flip').addEventListener('click', () => { facing = facing === 'environment' ? 'user' : 'environment'; startCamera(); });
+byId('camera-close').addEventListener('click', () => cameraDialog.close());
+cameraDialog.addEventListener('close', stopCamera);
+byId('camera-shot').addEventListener('click', async () => {
+  if (!cameraStream || !cameraVideo.videoWidth) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = cameraVideo.videoWidth;
+  canvas.height = cameraVideo.videoHeight;
+  canvas.getContext('2d').drawImage(cameraVideo, 0, 0);
+  const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.9));
+  cameraDialog.close();
+  if (!blob) return status('invalidMedia');
+  if (sample) byId('question').value = '';
+  sample = false;
+  dismissRequest();
+  clearResult();
+  status();
+  pendingPhoto = true;
+  try {
+    picture = await preparePhoto(new File([blob], 'camera.jpg', { type: 'image/jpeg' }));
+  } catch (error) {
+    status(error.message === 'tooLarge' ? 'tooLarge' : 'invalidMedia');
+  } finally {
+    pendingPhoto = false;
+    refreshAttachments();
+  }
+});
+
 photo.addEventListener('change', async () => {
   const [file] = photo.files;
   if (!file) return;
@@ -431,7 +487,7 @@ form.addEventListener('submit', async event => {
   if (recorder?.state === 'recording' || pendingMic || pendingPhoto) return status('stopFirst');
   if (sample) return showSample();
   const val = id => byId(id).value.trim();
-  const data = { mode, locale, metroLine: activeMetroLine(), question: val('question'), image: picture, audio: recording };
+  const data = { mode, locale, metroLine: activeMetroLine(), question: val('question'), image: picture, audio: recording, station: val('station') || undefined };
   if (mode === 'last') Object.assign(data, {
     station: val('station'), exit: val('exit'), destination: val('destination'),
     preference: val('preference'), position, atExit: byId('at-exit').checked, stepFree: byId('step-free').checked
