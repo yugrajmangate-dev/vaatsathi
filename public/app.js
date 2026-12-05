@@ -424,6 +424,18 @@ function renderAnswer(data, focus = true) {
   resultData = data;
   textKey('result-tag', data.sample ? 'demoTag' : data.fallback ? 'mapsTag' : 'next');
   byId('next').textContent = data.next || t('invalid');
+  // Embedded Google Map (keyless embed): the route for last-mile answers, else the rider's station.
+  const map = byId('answer-map');
+  try {
+    const walk = data.links?.walk ? new URL(data.links.walk) : null;
+    const mode = { walk: 'w', transit: 'r', auto: 'd' }[data.preference] || 'w';
+    const station = byId('station')?.value;
+    const src = walk
+      ? 'https://maps.google.com/maps?' + new URLSearchParams({ saddr: walk.searchParams.get('origin'), daddr: walk.searchParams.get('destination'), dirflg: mode, output: 'embed' })
+      : station ? 'https://maps.google.com/maps?' + new URLSearchParams({ q: `${station} metro station, Pune`, z: '16', output: 'embed' }) : '';
+    if (src && map.src !== src) map.src = src;
+    map.hidden = !src;
+  } catch { map.hidden = true; }
   byId('detail').textContent = data.detail || '';
   byId('grounding').hidden = !data.text || !data.sources?.length;
   byId('ground-text').textContent = data.text || '';

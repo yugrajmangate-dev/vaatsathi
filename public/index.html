@@ -181,6 +181,7 @@ body.module-shell { --sidebar-width: 252px; }
         <button class="quiet station-locate" type="button" id="locate-station"><span data-icon="locate"></span><span data-m="locateStation">Find nearby station</span></button>
       </div>
       <div class="station-location"><p id="station-status" role="status" aria-live="polite"></p><button class="quiet" id="confirm-station" type="button" hidden data-m="confirmStation">Use this station</button><button class="quiet" id="clear-station" type="button" hidden data-m="clearStation">Clear</button></div>
+      <iframe id="station-map" title="Google Maps" hidden loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="display:block;width:100%;height:240px;border:0;border-radius:14px;margin:10px 0 14px"></iframe>
       <ol id="station-track" class="station-track"></ol>
       <div class="station-foot"><div><p data-m="stationNote">Tap a station to mark your location.</p><a class="geo-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" data-m="osm">Station locations © OpenStreetMap contributors</a></div><a class="source" id="line-source" href="https://www.pmrda.gov.in/en/pune-metro-line-3/" target="_blank" rel="noopener"><span data-t="source">Official corridor information</span><span data-icon="external"></span></a></div>
     </section>
@@ -342,6 +343,7 @@ body.module-shell { --sidebar-width: 252px; }
             <button id="listen" class="quiet" type="button"><span data-icon="audio"></span><span id="listen-label" data-t="listen">Listen</span></button>
             <audio id="speech-preview" class="speech" controls hidden></audio>
             <div id="route-options" hidden></div>
+            <iframe id="answer-map" title="Google Maps" hidden loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%;height:260px;border:0;border-radius:14px;margin-top:12px"></iframe>
             <dl id="evidence" hidden></dl>
           </section>
         </div>

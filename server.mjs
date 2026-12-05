@@ -106,7 +106,7 @@ async function callGoogle(url, headers, payload, attempt = 0) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(attempt ? 50000 : 60000) // 60 s + 1.5 s + 50 s stays under Cloud Run --timeout 120
+    signal: AbortSignal.timeout(attempt ? 25000 : 30000) // a healthy answer takes 2–24 s; fail fast (≈57 s max) when Google is overloaded
     });
   } catch (error) {
     // dropped connection / timeout (weak hotspot or overloaded model): one retry, then a clean 504
@@ -150,7 +150,8 @@ async function structured(parts, system, names) {
   const data = await generate(flash, parts, {
     responseMimeType: 'application/json',
     responseSchema: fields(names),
-    maxOutputTokens: 4000
+    maxOutputTokens: 4000,
+    thinkingConfig: { thinkingLevel: 'LOW' } // 5 Dec: default thinking took ~32 s under load; LOW answers in 4–18 s
   }, system);
   const raw = data.candidates?.[0]?.content?.parts?.filter(part => !part.thought).map(part => part.text || '').join('');
   let decoded;
@@ -290,13 +291,13 @@ async function assist(input) {
   const supported = Boolean(routes[preference]);
   let grounded;
   try {
-    grounded = await groundMaps({
+    grounded = await Promise.race([groundMaps({
       origin: exactPosition || !station || !voiceContext.origin ? origin : `${voiceContext.origin}, Pune`,
       destination: voiceContext.destination ? `${voiceContext.destination}, Pune` : end,
       location: exactPosition || !station ? location : null,
       question: voiceContext.query || question,
       preference
-    });
+    }), new Promise((_, fail) => setTimeout(() => fail(new Error('grounding timeout (15 s)')), 15000))]);
   } catch (error) {
     console.warn('Maps grounding unavailable', error.message);
     grounded = { sources: [], text: '' };

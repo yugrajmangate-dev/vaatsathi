@@ -137,6 +137,13 @@ function renderStationStatus() {
   const bar = byId('station-status');
   if (bar.textContent !== message) bar.textContent = message;
   byId('confirm-station').hidden = !gpsSuggestion;
+  // Live Google Map of the current station (keyless embed), updated when the station changes.
+  const map = byId('station-map'); // full-width map between the status row and the station list
+  const focusId = gpsSuggestion?.id || currentStation;
+  const coords = focusId && stationCoordinates[focusId];
+  const src = coords ? 'https://maps.google.com/maps?' + new URLSearchParams({ q: `${coords[0]},${coords[1]}`, z: '16', output: 'embed' }) : '';
+  if (src && map.dataset.src !== src) { map.src = src; map.dataset.src = src; }
+  map.hidden = !src;
   byId('clear-station').hidden = !currentStation || Boolean(gpsSuggestion);
 }
 function renderStationTrack(animate) {
