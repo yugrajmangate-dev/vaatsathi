@@ -112,7 +112,7 @@ async function callGoogle(url, headers, payload, attempt = 0) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(attempt ? 25000 : 30000) // a healthy answer takes 2–24 s; fail fast (≈57 s max) when Google is overloaded
+    signal: AbortSignal.timeout(attempt ? 35000 : 40000) // 5 Dec 16:00: answers take up to ~27 s under load; 40 s + 1.5 s + 35 s < Cloud Run 120 s
     });
   } catch (error) {
     // dropped connection / timeout (weak hotspot or overloaded model): one retry, then a clean 504
