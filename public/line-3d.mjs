@@ -255,6 +255,9 @@ function showCard(i) {
   const nm = document.getElementById('card-name');
   nm.textContent = nameOf(s); nm.lang = lang;
   document.getElementById('card-alt').textContent = [...new Set([s.name_mr, s.name_hi, s.name_en])].join(' · ');
+  const q = encodeURIComponent(s.name_en);
+  document.getElementById('card-ask').href = `/?station=${q}#sign-assistant`;
+  document.getElementById('card-plan').href = `/?station=${q}#journey`;
   card.classList.add('open');
 }
 function setFocus(i) {

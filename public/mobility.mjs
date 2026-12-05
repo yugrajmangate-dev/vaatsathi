@@ -539,6 +539,16 @@ function civicSummary() {
 
 export function initMobility(nextLocale) {
   setMobilityLanguage(nextLocale);
+  // ?station=<English name> (from /line-3d) selects that station; otherwise restore the saved one.
+  const wanted = new URLSearchParams(location.search).get('station');
+  if (wanted) {
+    const norm = v => String(v).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const match = [...stations.keys()].find(id => norm(stationName(id, 'en')) === norm(wanted)) ||
+      [...stations.keys()].find(id => norm(stationName(id, 'en')).includes(norm(wanted)) || norm(wanted).includes(norm(stationName(id, 'en'))));
+    if (match && isBoardable(match)) { manualPickAt = Date.now(); pinStation(match); }
+  } else if (currentStation) {
+    byId('station').value = station(currentStation);
+  }
   byId('locate-station').addEventListener('click', locateCurrentStation);
   startAutoDetect();
   byId('confirm-station').addEventListener('click', () => {

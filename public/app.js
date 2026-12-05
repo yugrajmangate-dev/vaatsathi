@@ -170,7 +170,10 @@ async function startCamera() {
   stopCamera();
   cameraStatus('cameraStarting');
   try {
-    cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    // The rider may have closed the dialog while the permission prompt was open: never leave the camera on.
+    if (!cameraDialog.open) { stream.getTracks().forEach(track => track.stop()); return; }
+    cameraStream = stream;
     cameraVideo.srcObject = cameraStream;
     await cameraVideo.play().catch(() => {});
     cameraStatus();

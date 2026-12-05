@@ -148,7 +148,12 @@ document.addEventListener('vaatsathi:history', () => renderHistory());
 new MutationObserver(() => { renderTickets(); renderHistory(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
 // ---- cross-section logging hooks (no changes needed inside the other modules) ----
-document.addEventListener('vaatsathi:station-confirmed', e => logActivity('stations', 'Station selected', { station: e.detail }));
+let autoAt = 0;
+document.addEventListener('vaatsathi:station-auto', () => { autoAt = Date.now(); });
+// pinStation() fires "confirmed" just before "auto"; wait a tick so an auto-detection is logged once.
+document.addEventListener('vaatsathi:station-confirmed', e => setTimeout(() => {
+  if (Date.now() - autoAt > 500) logActivity('stations', 'Station selected', { station: e.detail });
+}, 0));
 document.addEventListener('vaatsathi:station-auto', e => logActivity('stations', 'Station detected automatically', { station: e.detail?.id, line: e.detail?.line }));
 let lastHash = location.hash;
 addEventListener('hashchange', () => {
@@ -164,7 +169,7 @@ for (const form of document.querySelectorAll('form')) {
     if (id === 'ask-form' || id === 'journey-form') return; // logged with richer detail by app.js / mobility.mjs
     const section = id === 'ask-form' ? 'assistant' : id === 'journey-form' ? 'commute' : /report|civic|access|safety|issue/i.test(id) ? 'reports' : 'other';
     const fields = Object.fromEntries([...form.querySelectorAll('input[type=text],input:not([type]),textarea,select')]
-      .filter(f => f.id && f.value && !/position|coord/i.test(f.id)).slice(0, 6).map(f => [f.id, f.value]));
+      .filter(f => (f.id || f.name) && f.value && !/position|coord/i.test(f.id || f.name)).slice(0, 6).map(f => [f.id || f.name, f.value]));
     logActivity(section, `Submitted ${id}`, fields);
   });
 }

@@ -99,15 +99,20 @@ function fields(required) {
   return { type: 'OBJECT', properties: Object.fromEntries(required.map(name => [name, { type: 'STRING' }])), required };
 }
 
-async function callGoogle(url, headers, payload) {
+async function callGoogle(url, headers, payload, attempt = 0) {
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(90000) // gemini-3.8-flash is slow under today's load
+    signal: AbortSignal.timeout(attempt ? 50000 : 60000) // 60 s + 1.5 s + 50 s stays under Cloud Run --timeout 120
   });
   if (!response.ok) {
-    console.warn('Google upstream', new URL(url).hostname, response.status);
+    console.warn('Google upstream', new URL(url).hostname, response.status, attempt ? '(retry)' : '');
+    // 5 Dec: gemini-3.8-flash returns intermittent 503 "high demand"; one short retry usually succeeds.
+    if (!attempt && (response.status === 503 || response.status === 500)) {
+      await new Promise(done => setTimeout(done, 1500));
+      return callGoogle(url, headers, payload, 1);
+    }
     throw new RequestError(response.status === 429 ? 429 : 502, response.status === 429 ? 'busy' : 'upstream');
   }
   return response.json();
@@ -320,7 +325,7 @@ async function assist(input) {
     detail: input.stepFree ? wording.checkAccess : supported ? wording.estimate : wording.noEstimate,
     transcript: voiceContext.transcript || '',
     signText: voiceContext.signText || '',
-    links: directionsLinks(origin, end), routes, preference, exactPosition: Boolean(exactPosition), ...grounded
+    links: directionsLinks(exactPosition || !station || !voiceContext.origin ? origin : `${voiceContext.origin}, Pune`, voiceContext.destination ? `${voiceContext.destination}, Pune` : end), routes, preference, exactPosition: Boolean(exactPosition), ...grounded
   };
 }
 
@@ -346,7 +351,8 @@ async function speech({ text }) {
 
 function throttle(req) {
   const now = Date.now();
-  const ip = req.socket.remoteAddress;
+  // Behind Cloud Run every request comes from Google's front end; the client is the first X-Forwarded-For entry.
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress;
   // Cloud Run can proxy many riders over one peer address, so also bound overall in-flight calls.
   for (const [address, session] of sessions) if (now >= session.until) sessions.delete(address);
   const session = sessions.get(ip) || { count: 0, until: now + 60000 };
@@ -357,7 +363,9 @@ function throttle(req) {
 
 function validateJsonPost(req) {
   const origin = req.headers.origin;
-  if (origin && new URL(origin).host !== req.headers.host) throw new RequestError(403, 'invalid');
+  let originHost;
+  try { originHost = origin ? new URL(origin).host : null; } catch { throw new RequestError(403, 'invalid'); }
+  if (origin && originHost !== req.headers.host) throw new RequestError(403, 'invalid');
   if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) throw new RequestError(415, 'invalid');
 }
 
@@ -389,7 +397,7 @@ async function routeExplanation({ locale, facts, question }) {
     const details = await structured([{ text: JSON.stringify({ itinerary: plannedFacts, riderQuestion: clean(question, 180) }) }],
       `Answer the rider question using the computed itinerary facts only, or summarize when there is no question, in ${languages[language]} in two short sentences. These are estimates, never verify service, fares, or accessibility, and never invent stations, exits, data sources or conditions. If simulated, explicitly say so.`, ['answer']);
     return details.answer ? { source: 'Gemini · Estimate', text: details.answer } : fallback;
-  } catch { return fallback; }
+  } catch (error) { console.warn('Route explanation unavailable', error?.message); return fallback; }
 }
 
 let inFlight = 0;
@@ -422,6 +430,7 @@ const server = createServer(async (req, res) => {
       finally { inFlight--; }
     }
     if (req.method === 'GET' && path === '/api/status') return reply(res, { live: Boolean(key) });
+    if (req.method === 'GET' && path === '/api/health') return reply(res, { ok: true, service: 'vaatsathi', platform: process.env.K_SERVICE ? 'cloud-run' : 'local', revision: process.env.K_REVISION || 'local', live: Boolean(key) });
     if (req.method === 'GET' && path === '/api/mobility') {
       const station = searchParams.get('station');
       if (!stations.has(station)) throw new RequestError(400, 'invalid');

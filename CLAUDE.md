@@ -4,20 +4,18 @@ A Marathi / Hindi / English companion for Pune Metro Pink Line riders, built liv
 
 ## Session rules (5 Dec)
 
-- **Work on the local branch `build` only.** Commit locally after each step. No `git push`, no PRs and no GitHub changes until the lead pastes **SHIP**. `main` and the tag `pre-event-setup` stay as they are.
-- **Setup only until START BUILD.** Until the lead pastes **START BUILD** (the clock starts on departure, ~10:30), write no Gemini calls in app code and no UI features.
-- **Deploys before SHIP:** only `vercel deploy`, which is a preview. Never use `--prod`, `vercel promote` or `scripts/deploy-cloudrun.sh`.
+- **Work on the local branch `mitra-base`.** Commit locally after each step. No `git push`, no PRs and no GitHub changes until the lead pastes **SHIP**. `main` and the tag `pre-event-setup` stay as they are.
+- **Cloud Run deploys replace the live app:** run `scripts/deploy-cloudrun.sh` only when the lead says "deploy".
 - **Ask first** before anything that needs a sign-in or costs money.
 - **No AI-tool attribution** in commits, the README or repo metadata.
 
-## Stack
+## Stack (since 5 Dec 12:15, branch `mitra-base`)
 
-- Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind 4 (`@tailwindcss/turbopack`).
-- three, @react-three/fiber, @react-three/drei, framer-motion, @google/genai.
-- **Next.js 16 differs from older versions.** Read `AGENTS.md` and `node_modules/next/dist/docs/` before writing Next.js code.
-- **Deploy targets:**
-  - Vercel project `vaatsathi-x007` (`vercel.json`: framework nextjs, `maxDuration` 60).
-  - Cloud Run only if GDG credits arrive (`Dockerfile`, standalone output, `scripts/deploy-cloudrun.sh`).
+- Base: the teammate's VaatSathi 3.0 app (MIT). Zero-dependency Node 22+ server `server.mjs` + vanilla ES modules in `public/` (no build step). Tests: `node --test test/*.test.mjs`.
+- Gemini via REST from `server.mjs` (`GEMINI_MODEL` / `GEMINI_MAPS_MODEL` default `gemini-3.8-flash`, `GEMINI_TTS_MODEL` `gemini-3.8-flash-tts`).
+- Our additions: `public/locate.mjs` (live GPS), `public/history.mjs` + `public/hub-extras.mjs` (tickets, history), `/line-3d` (three.js vendored in `public/vendor`).
+- Deploy: Cloud Run (`Dockerfile`, `scripts/deploy-cloudrun.sh`, project `gdp-event-acst5j`). Vercel only redirects (`vercel.json`).
+- The earlier Next.js app is kept on branch `build`.
 
 ## Where things are
 
@@ -34,9 +32,8 @@ A Marathi / Hindi / English companion for Pune Metro Pink Line riders, built liv
 ## Commands
 
 ```bash
-npm run dev            # http://localhost:3000
-npm run build          # must pass before every commit
-npm run lint
+PORT=8787 node --env-file=.env.local server.mjs   # http://localhost:8787
+node --test test/*.test.mjs                        # must pass before every commit
 scripts/secret-scan.sh # also runs in the pre-push hook
 ```
 
