@@ -2,6 +2,14 @@
 
 Newest first. Each entry: decision, why, and how to undo if needed.
 
+## 5 Dec 2026 (build): Gemini free-tier limits found during P1
+
+- **Quota:** the free tier allows **20 requests/day per model** for `gemini-3.8-flash` (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`, quotaValue 20). It resets at 13:30 IST. Our own tests used it up by ~10:45.
+- **Latency:** 3–30 s per call, with intermittent 503 "high demand" and empty 404s. Other listed models (3.5/3.7/flash-latest) return 404 for this key.
+- **Server fix:** `thinkingLevel: LOW`, retry transient errors up to 3 attempts within a 52 s deadline, never retry real quota errors.
+- **TTS:** goes through REST directly, because the SDK's `speechConfig` was rejected ("Unknown name speechConfig"). The output is a 24 kHz mono WAV; ~5 s of Marathi was verified.
+- **Dev-only fixture:** `?fixture=1` in `next dev` only, so UI work continues without quota. Verified absent from the production bundle.
+
 ## 5 Dec 2026 (early morning): day-of setup, Next.js + Claude Code, local branch `build`
 
 - **Decision:** build a Next.js app with Claude Code instead of AI Studio Build mode. The organisers confirmed by phone that Claude Code is allowed as long as the app runs on the Gemini API.
