@@ -158,8 +158,8 @@ scene.add(grid);
   const mat = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: 0.9, roughness: 0.9 });
   const blocks = [];
   for (const line of LINES) {
-    const n = line.key === 'pink' ? 160 : 90;
-    const per = line.key === 'pink' ? 3 : 2;
+    const n = Math.max(60, Math.round(line.length * 8)); // same density on every line
+    const per = 3;
     const pts = line.curve.getSpacedPoints(n);
     pts.forEach((p, i) => {
       const tan = line.curve.getTangentAt(i / n);
@@ -266,9 +266,9 @@ for (const line of LINES) {
     hit.position.y = s.under ? -s.y / 2 : 0.1;
     g.add(hit);
     // light beam (pink: every open station; other lines: smaller)
-    const beamMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: s.open ? (line.key === 'pink' ? 0.28 : 0.18) : 0.08, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.03, line.key === 'pink' ? 0.11 : 0.08, line.key === 'pink' ? 2.2 : 1.5, 12, 1, true), beamMat);
-    beam.position.y = (s.under ? -s.y : 0) + (line.key === 'pink' ? 1.3 : 0.95);
+    const beamMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: s.open ? 0.28 : 0.08, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.11, 2.2, 12, 1, true), beamMat);
+    beam.position.y = (s.under ? -s.y : 0) + 1.3;
     g.add(beam);
     scene.add(g);
     const label = document.createElement('div');
@@ -419,7 +419,7 @@ function setFocus(index, quiet = false) {
     const on = m === n;
     m.edgeMat.color.copy(on ? CYAN : m.base);
     m.beamMat.color.copy(on ? CYAN : m.base);
-    m.beamMat.opacity = on ? 0.55 : m.s.open ? (m.line.key === 'pink' ? 0.28 : 0.18) : 0.08;
+    m.beamMat.opacity = on ? 0.55 : m.s.open ? 0.28 : 0.08;
   });
   showCard(index);
 }
@@ -558,7 +558,7 @@ renderer.setAnimationLoop(() => {
   nodes.forEach(n => {
     const ends = n.i === 0 || n.i === n.line.stations.length - 1;
     const show = f ? (n === f || (n.line === f.line && Math.abs(n.i - f.i) <= 1))
-      : (n.line === pink && n.i % 4 === 0) || (ends && !(n.interchange && n.line !== pink)) || (n.interchange && n.line === pink);
+      : n.i % 4 === 0 || (ends && !(n.interchange && n.line !== pink)) || (n.interchange && n.line === pink);
     v.set(n.g.position.x, (n.s.under ? 0 : n.g.position.y) + 0.45, n.g.position.z).project(camera);
     const visible = show && v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
     n.label.style.opacity = visible ? '1' : '0';
