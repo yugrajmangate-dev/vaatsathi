@@ -4,21 +4,22 @@
 // server; the conversation lives in this tab and a one-line summary goes to "My history".
 import { logActivity } from '/history.mjs';
 import { lineName, lines, stationName } from '/network.mjs';
+import { stationCoordinates } from '/station-data.mjs';
 
 const T = {
   en: { title: 'Ask VaatSathi', hint: 'Ask anything about your metro trip.', place: 'Type your question…', send: 'Send',
     thinking: 'Gemini is thinking… (can take up to 30 s today)', error: 'Gemini is busy right now. Please try again in a moment.',
-    at: 'You are at', none: 'No station selected', listen: 'Listen', open: 'Open chat assistant', close: 'Close chat',
+    at: 'You are at', none: 'No station selected', listen: 'Listen', maps: 'Open in Google Maps', open: 'Open chat assistant', close: 'Close chat',
     hello: 'Namaste! Ask me about your station, exits, lifts, tickets or how to reach your destination.',
     chips: ['Where is the lift?', 'Which side for District Court?', 'How do I buy a ticket?', 'How do I reach Hinjawadi Phase 1?'] },
   mr: { title: 'वाटसाथीला विचारा', hint: 'तुमच्या मेट्रो प्रवासाबद्दल काहीही विचारा.', place: 'तुमचा प्रश्न लिहा…', send: 'पाठवा',
     thinking: 'Gemini विचार करत आहे… (आज ३० सेकंद लागू शकतात)', error: 'Gemini सध्या व्यस्त आहे. थोड्या वेळाने पुन्हा प्रयत्न करा.',
-    at: 'तुम्ही येथे आहात', none: 'स्टेशन निवडलेले नाही', listen: 'ऐका', open: 'चॅट सहाय्यक उघडा', close: 'चॅट बंद करा',
+    at: 'तुम्ही येथे आहात', none: 'स्टेशन निवडलेले नाही', listen: 'ऐका', maps: 'Google Maps मध्ये उघडा', open: 'चॅट सहाय्यक उघडा', close: 'चॅट बंद करा',
     hello: 'नमस्कार! स्टेशन, बाहेर पडण्याचा मार्ग, लिफ्ट, तिकीट किंवा पुढे कसे जायचे ते विचारा.',
     chips: ['लिफ्ट कुठे आहे?', 'जिल्हा न्यायालयाकडे कोणती बाजू?', 'तिकीट कसे घ्यायचे?', 'हिंजवडी फेज १ ला कसे जायचे?'] },
   hi: { title: 'वाटसाथी से पूछें', hint: 'अपनी मेट्रो यात्रा के बारे में कुछ भी पूछें.', place: 'अपना सवाल लिखें…', send: 'भेजें',
     thinking: 'Gemini सोच रहा है… (आज ३० सेकंड तक लग सकते हैं)', error: 'Gemini अभी व्यस्त है. थोड़ी देर बाद फिर कोशिश करें.',
-    at: 'आप यहाँ हैं', none: 'कोई स्टेशन नहीं चुना', listen: 'सुनें', open: 'चैट सहायक खोलें', close: 'चैट बंद करें',
+    at: 'आप यहाँ हैं', none: 'कोई स्टेशन नहीं चुना', listen: 'सुनें', maps: 'Google Maps में खोलें', open: 'चैट सहायक खोलें', close: 'चैट बंद करें',
     hello: 'नमस्ते! स्टेशन, निकास, लिफ़्ट, टिकट या आगे कैसे जाना है, पूछें.',
     chips: ['लिफ़्ट कहाँ है?', 'ज़िला न्यायालय के लिए कौन सी तरफ़?', 'टिकट कैसे लें?', 'हिंजवडी फेज़ 1 कैसे पहुँचें?'] }
 };
@@ -104,6 +105,7 @@ closeBtn.addEventListener('click', () => { open(false); fab.focus(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { open(false); fab.focus(); } });
 
 let busy = false;
+const history = []; // last turns, sent so follow-up questions make sense
 async function ask(question) {
   question = question.trim();
   if (!question || busy) return;
@@ -114,20 +116,27 @@ async function ask(question) {
   wait.classList.add('vs-wait');
   const ctx = context();
   try {
-    const r = await fetch('/api/assist', {
+    const r = await fetch('/api/chat', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode: 'sign', locale: lang(), metroLine: ctx.line || 'pink', station: ctx.name || undefined, question })
+      body: JSON.stringify({ locale: lang(), station: ctx.id || undefined, line: ctx.line || undefined, history: history.slice(-6), question })
     });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok || !data.next) throw new Error(data.error || 'upstream');
+    if (!r.ok || !data.reply) throw new Error(data.error || 'upstream');
     wait.remove();
-    const reply = [data.next, data.detail].filter(Boolean).join(' ');
-    const listenBtn = el('button', { type: 'button', class: 'vs-listen', onclick: () => speak(reply) }, '🔊 ' + t('listen'));
-    bubble('bot', reply, listenBtn);
+    const reply = data.reply;
+    const actions = el('div', { class: 'vs-actions' },
+      el('button', { type: 'button', class: 'vs-listen', onclick: () => speak(reply) }, '🔊 ' + t('listen')));
+    if (data.destination) {
+      const c = ctx.id && stationCoordinates[ctx.id];
+      const url = 'https://www.google.com/maps/dir/?' + new URLSearchParams({ api: '1', ...(c ? { origin: c.join(',') } : {}), destination: data.destination, travelmode: 'transit' });
+      actions.append(el('a', { class: 'vs-listen', href: url, target: '_blank', rel: 'noopener noreferrer' }, '🗺 ' + t('maps')));
+    }
+    bubble('bot', reply, actions);
+    history.push({ role: 'user', text: question }, { role: 'model', text: reply });
     let autoSpeak = true;
     try { autoSpeak = localStorage.getItem('vaatsathi-auto-speak') !== 'off'; } catch {}
     if (autoSpeak) speak(reply);
-    logActivity('assistant', `Chat: ${question}`, { station: ctx.name, next: data.next });
+    logActivity('assistant', `Chat: ${question}`, { station: ctx.name, reply: reply.slice(0, 120) });
   } catch {
     wait.remove();
     bubble('bot', t('error')).classList.add('vs-err');
@@ -161,7 +170,8 @@ document.head.append(el('style', {}, `
 .vs-wait .vs-msg-text{color:var(--muted,#a1a1b5);animation:vs-blink 1.4s ease-in-out infinite}
 @keyframes vs-blink{50%{opacity:.45}}
 .vs-err{border-color:#ff8a8a!important;color:#ff8a8a}
-.vs-listen{margin-top:.45rem;min-height:36px;padding:0 .7rem;border-radius:10px;border:1px solid var(--line,#2a2a3a);background:transparent;color:var(--theme,#ff7eb6);font-weight:700;cursor:pointer}
+.vs-actions{display:flex;gap:.4rem;flex-wrap:wrap}
+.vs-listen{display:inline-flex;align-items:center;text-decoration:none;margin-top:.45rem;min-height:36px;padding:0 .7rem;border-radius:10px;border:1px solid var(--line,#2a2a3a);background:transparent;color:var(--theme,#ff7eb6);font-weight:700;cursor:pointer}
 .vs-chat-chips{display:flex;gap:.4rem;overflow-x:auto;padding:0 1rem .5rem}
 .vs-chip{flex:none;min-height:36px;padding:0 .75rem;border-radius:999px;border:1px solid var(--line,#2a2a3a);background:var(--panel,#14141f);color:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}
 .vs-chip:hover{border-color:var(--theme,#ff7eb6)}

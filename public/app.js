@@ -540,6 +540,8 @@ form.addEventListener('submit', async event => {
     if (controller.signal.aborted) return;
     status(strings.en[error.message] ? error.message : 'upstream');
     if (data.mode === 'last') renderAnswer(directionsFallback(data));
+    // never leave the rider empty-handed: safe general guidance when Gemini is unavailable
+    else { renderAnswer({ next: t('busyNext'), detail: t('busyDetail') }); speakAnswerAloud(); }
   } finally {
     if (request === controller) dismissRequest();
   }
