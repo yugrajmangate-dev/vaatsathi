@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111121">
+  <meta name="description" content="VaatSathi helps you read a metro sign, ask in Marathi, Hindi or English, and plan the last mile in Pune.">
+  <title>VaatSathi 3.0 · Pune Metro Guide</title>
+  <link rel="manifest" href="/metro.webmanifest">
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/mobility.css">
+  <link rel="stylesheet" href="/metro-hub.css">
+  <script type="module" src="/app.js"></script>
+  <script type="module" src="/metro-hub.mjs"></script>
+<style>
+body.module-shell { --sidebar-width: 252px; }
+#module-sidebar { position:fixed; inset:var(--module-header,76px) auto 0 0; width:min(var(--sidebar-width),88vw); box-shadow:8px 12px 35px #0008; overflow-y:auto; overscroll-behavior:contain; border-right:1px solid var(--line); background:var(--paper); background:color-mix(in srgb, var(--paper) 58%, transparent); z-index:5; }
+.module-sidebar-inner { padding:1rem .8rem 1.4rem; display:grid; gap:.25rem; }
+.module-caption { font-size:.7rem; font-weight:800; letter-spacing:.12em; color:var(--muted); padding:.6rem .65rem; }
+#module-sidebar a { display:flex; gap:.7rem; align-items:center; min-height:48px; padding:.55rem .65rem; border-radius:.65rem; text-decoration:none; color:var(--ink); border:1px solid transparent; }
+#module-sidebar a:hover { background:var(--panel); }
+#module-sidebar a[aria-current="page"] { background:var(--rose); border-color:var(--theme); color:var(--theme); }
+#module-sidebar a:focus-visible,#module-toggle:focus-visible { outline:2px solid var(--theme); outline-offset:2px; }
+.module-icon { width:1.5rem; flex:none; text-align:center; font-size:1.15rem; }
+#module-sidebar strong,#module-sidebar small { display:block; } #module-sidebar small { color:var(--muted); font-size:.75rem; line-height:1.35; margin-top:.12rem; }
+.module-clock-label { margin-top:.75rem; border-top:1px solid var(--line); } #module-clock { padding:0 .65rem; font-variant-numeric:tabular-nums; font-size:1.4rem; font-weight:700; } .module-note { padding:.25rem .65rem; font-size:.75rem; color:var(--muted); }
+
+.module-shell .commute-grid.module-single { grid-template-columns:minmax(0,1fr); }
+.module-shell .v3 { margin-top:1.5rem; }
+.module-shell .head-inner {
+  max-width: none;
+  padding-inline: clamp(8px, 2vw, 28px);
+  justify-content: flex-start;
+}
+.module-shell .lang { margin-inline-start: auto; }
+#module-toggle:not([hidden]) {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.module-menu-icon {
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  box-shadow: 0 -5px currentColor, 0 5px currentColor;
+}
+#module-sidebar {
+  transform: translateX(-105%);
+  visibility: hidden;
+  transition: transform 220ms ease, visibility 220ms;
+}
+#module-sidebar.module-open {
+  transform: translateX(0);
+  visibility: visible;
+  transition-delay: 0s;
+}
+#module-edge { display: none; }
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .module-shell #module-edge {
+    display: block;
+    position: fixed;
+    inset: var(--module-header, 76px) auto 0 0;
+    width: 12px;
+    z-index: 4;
+  }
+}
+@media (min-width: 901px) {
+  :is(#assistant, footer) {
+    margin-left: max(0px, (100% - 1192px) / 2);
+    transition: margin-left 220ms ease;
+  }
+  .module-content-shifted :is(#assistant, footer) {
+    margin-left: max(var(--sidebar-width), (100% - 1192px + var(--sidebar-width)) / 2);
+  }
+}
+@media (max-width: 900px) {
+  #module-sidebar {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-height: 0;
+    box-shadow: none;
+    border-right: 0;
+    transform: none;
+    scroll-margin-top: var(--module-header, 76px);
+    transition: max-height 220ms ease, visibility 220ms;
+  }
+  #module-sidebar.module-open {
+    max-height: 55dvh;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #module-sidebar, :is(#assistant, footer) { transition: none; }
+}
+@media (max-width: 480px) {
+  .module-shell .head-inner { gap: 6px; }
+}
+@media (max-width: 355px) {
+  .module-shell .brand img { width: 28px; height: 28px; }
+  .module-shell .brand { font-size: 17px; }
+  .module-shell .lang button { padding-inline: 5px; }
+}
+@media (max-width: 319px) {
+  .module-shell .head-inner { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body data-line="pink">
+  <div id="metro-loader" class="metro-loader" hidden aria-hidden="true">
+    <div class="loader-board">
+      <span class="loader-label">PUNE METRO</span>
+      <strong lang="mr">पुणे मेट्रो</strong>
+      <div class="loader-rail"><i></i><i></i><i></i><span class="loader-train"><b></b><b></b><b></b></span></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const preview = new URLSearchParams(location.search).get('intro') === '1';
+      if (!preview) {
+        try { if (sessionStorage.getItem('metro-intro-seen')) return; } catch {}
+      }
+      const loader = document.getElementById('metro-loader');
+      loader.hidden = false;
+      const timer = setTimeout(() => { loader.hidden = true; }, 1600);
+      loader.addEventListener('animationend', event => {
+        if (event.target === loader) { clearTimeout(timer); loader.hidden = true; }
+      }, { once:false });
+      try { sessionStorage.setItem('metro-intro-seen','1'); } catch {}
+    })();
+  </script>
+  <a class="skip" href="#assistant" data-t="skip">Skip to assistant</a>
+  <header class="site-head">
+    <div class="head-inner">
+      <button type="button" class="quiet" id="module-toggle" aria-label="Feature menu" aria-controls="module-sidebar" aria-expanded="false" hidden>
+        <span class="module-menu-icon" aria-hidden="true"></span>
+      </button>
+      <a class="brand" href="/" aria-label="VaatSathi">
+        <img width="40" height="40" src="/favicon.png" class="brand-icon" alt="">
+        <span>VaatSathi <small lang="mr">वाटसाथी</small></span>
+      </a>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" lang="mr" data-lang="mr">मराठी</button>
+        <button type="button" lang="hi" data-lang="hi">हिन्दी</button>
+        <button type="button" lang="en" data-lang="en" aria-pressed="true">English</button>
+      </div>
+    </div>
+  </header>
+<div id="module-edge" aria-hidden="true"></div>
+<nav id="module-sidebar" aria-label="VaatSathi features" hidden inert><div class="module-sidebar-inner"><div class="module-caption">VAATSATHI · METRO HUB</div><a href="#home" data-module="home"><span class="module-icon" aria-hidden="true">⌂</span><span><strong>Home</strong><small>Overview</small></span></a><a href="#stations-board" data-module="stations-board"><span class="module-icon" aria-hidden="true">◎</span><span><strong>Stations</strong><small>Metro lines and GPS</small></span></a><a href="#journey" data-module="journey"><span class="module-icon" aria-hidden="true">↗</span><span><strong>Commute planner</strong><small>First and last mile</small></span></a><a href="#hub-route" data-module="hub-route"><span class="module-icon" aria-hidden="true">⇄</span><span><strong>Route copilot</strong><small>Intelligent journeys</small></span></a><a href="#hub-network" data-module="hub-network"><span class="module-icon" aria-hidden="true">▦</span><span><strong>Crowd intelligence</strong><small>Network and occupancy</small></span></a><a href="#feed-heading" data-module="feed-heading"><span class="module-icon" aria-hidden="true">▤</span><span><strong>Crowds &amp; feeders</strong><small>Bus connections</small></span></a><a href="#cost-heading" data-module="cost-heading"><span class="module-icon" aria-hidden="true">₹</span><span><strong>Cost comparison</strong><small>Travel savings</small></span></a><a href="#sign-assistant" data-module="sign-assistant"><span class="module-icon" aria-hidden="true">✧</span><span><strong>AI travel assistant</strong><small>Camera, voice and last mile</small></span></a><a href="#hub-safety" data-module="hub-safety"><span class="module-icon" aria-hidden="true">⊕</span><span><strong>Safety</strong><small>Incidents and accessibility</small></span></a><a href="#access-heading" data-module="access-heading"><span class="module-icon" aria-hidden="true">✓</span><span><strong>Station support</strong><small>Feedback and CSV</small></span></a><a href="#hub-community" data-module="hub-community"><span class="module-icon" aria-hidden="true">♧</span><span><strong>Community</strong><small>Lost &amp; found, buddies, builders</small></span></a><a href="/line-3d"><span class="module-icon" aria-hidden="true">◈</span><span><strong>Pink Line 3D</strong><small>Explore the elevated line</small></span></a><a href="#hub-guide" data-module="hub-guide"><span class="module-icon" aria-hidden="true">?</span><span><strong>Rider guide</strong><small>First-time travel</small></span></a><a href="#hub-data" data-module="hub-data"><span class="module-icon" aria-hidden="true">⚙</span><span><strong>Data &amp; simulator</strong><small>Connections and demo</small></span></a><div class="module-caption module-clock-label">PUNE NETWORK CLOCK</div><time id="module-clock"></time><p class="module-note">Estimates and simulation are labelled separately from authorized live data.</p></div></nav>
+  <main id="assistant" tabindex="-1">
+    <section class="intro metro-hero">
+      <div class="hero-copy">
+        <p class="line-label" id="hero-line">Pune Metro · Pink Line</p>
+        <h1><span data-m="hero1">Beyond stations.</span><br><em data-m="hero2">Towards destinations.</em></h1>
+        <p class="intro-copy" data-m="intro">Plan your trip across Pune, compare the last mile and get help in the language you use every day.</p>
+        <div class="hero-actions"><a class="hero-cta" href="#journey" data-m="start">Plan my commute</a><a href="#sign-assistant" data-m="signCta">Read a sign</a><a href="#metro-hub">Metro Hub 3.0</a><a href="/line-3d">Pink Line 3D</a><a class="intro-replay" id="replay-intro" href="/?intro=1" data-m="replayIntro">Replay intro</a></div>
+      </div>
+      <div class="hero-board" aria-hidden="true">
+        <div class="hero-sign"><span id="hero-number">03</span><span>PUNE METRO<br><small>पुणे मेट्रो</small></span></div>
+        <div class="hero-tracks"><i></i><i></i><i></i><b></b><b></b><b></b><b></b></div>
+        <div class="hero-termini"><span id="hero-from">Maan</span><span id="hero-to">District Court</span></div>
+      </div>
+    </section>
+    <nav class="line-picker" aria-label="Metro lines" data-m-label="linePicker">
+      <button type="button" data-line-choice="purple" aria-pressed="false"><span class="line-dot">1</span><span><strong data-line-title="purple">Purple Line</strong><small data-line-ends="purple">PCMC → Swargate</small></span></button>
+      <button type="button" data-line-choice="blue" aria-pressed="false"><span class="line-dot">2</span><span><strong data-line-title="blue">Blue Line</strong><small data-line-ends="blue">Vanaz → Ramwadi</small></span></button>
+      <button type="button" data-line-choice="pink" aria-pressed="true"><span class="line-dot">3</span><span><strong data-line-title="pink">Pink Line</strong><small data-line-ends="pink">Maan → District Court</small></span></button>
+    </nav>
+
+    <section class="station-board" id="stations-board" aria-labelledby="station-heading">
+      <div class="station-head">
+        <div><h2 id="station-heading" data-m="stationBoard">Stations</h2><p id="station-board-summary"></p></div>
+        <button class="quiet station-locate" type="button" id="locate-station"><span data-icon="locate"></span><span data-m="locateStation">Find nearby station</span></button>
+      </div>
+      <div class="station-location"><p id="station-status" role="status" aria-live="polite"></p><button class="quiet" id="confirm-station" type="button" hidden data-m="confirmStation">Use this station</button><button class="quiet" id="clear-station" type="button" hidden data-m="clearStation">Clear</button></div>
+      <ol id="station-track" class="station-track"></ol>
+      <div class="station-foot"><div><p data-m="stationNote">Tap a station to mark your location.</p><a class="geo-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" data-m="osm">Station locations © OpenStreetMap contributors</a></div><a class="source" id="line-source" href="https://www.pmrda.gov.in/en/pune-metro-line-3/" target="_blank" rel="noopener"><span data-t="source">Official corridor information</span><span data-icon="external"></span></a></div>
+    </section>
+
+    <section class="mobility" id="journey" aria-labelledby="journey-heading">
+      <div class="mobility-heading">
+        <div><h2 id="journey-heading" data-m="journey">Plan your commute</h2><p data-m="journeySub">See where to change trains, connect the first and last mile, and compare the cost of a regular trip.</p></div>
+      </div>
+      <div class="commute-grid">
+        <form id="journey-form" class="mobility-card">
+          <div class="field-row">
+            <div><label class="field-label" for="journey-origin" data-m="origin">Start address (optional)</label><input id="journey-origin" maxlength="140" autocomplete="off" data-m-placeholder="originHint" placeholder="e.g. Home or a landmark"></div>
+            <div><label class="field-label" for="journey-destination" data-m="destination">Final destination (optional)</label><input id="journey-destination" maxlength="140" autocomplete="off" data-m-placeholder="destHint" placeholder="e.g. College or office"></div>
+          </div>
+          <div class="field-row">
+            <div><label class="field-label" for="board-station" data-m="board">Board at</label><select id="board-station"></select></div>
+            <div><label class="field-label" for="leave-station" data-m="leave">Get off at</label><select id="leave-station"></select></div>
+          </div>
+          <details class="timing">
+            <summary data-m="timing">Calculate when to leave</summary>
+            <div class="field-row">
+              <div><label class="field-label" for="arrival" data-m="arrival">Arrive by (Pune time)</label><input id="arrival" type="time"></div>
+              <div><label class="field-label" for="trip-minutes" data-m="tripMinutes">Your travel estimate (min)</label><input id="trip-minutes" type="number" min="0" max="1440" step="1" inputmode="numeric" placeholder="45"></div>
+            </div>
+            <label class="field-label" for="trip-buffer" data-m="buffer">Extra minutes for delays</label>
+            <input id="trip-buffer" type="number" min="0" max="180" step="1" inputmode="numeric" value="10">
+          </details>
+          <div class="journey-controls">
+            <button class="submit" type="submit"><span data-m="plan">Build journey</span><span aria-hidden="true">↗</span></button>
+            <button class="quiet" id="saved-trip" type="button" hidden data-m="saved">Use saved trip</button>
+          </div>
+          <p id="journey-status" class="status" role="status"></p>
+          <div id="journey-output" class="journey-output" hidden tabindex="-1"></div>
+        </form>
+        <section class="mobility-card commute-feed" aria-labelledby="feed-heading">
+          <h3 id="feed-heading" data-m="conditions">Crowds and feeder buses</h3>
+          <label class="field-label" for="feed-station" data-m="chooseStation">Check a station</label>
+          <select id="feed-station"></select>
+          <div id="feed-output" class="feed-output" aria-live="polite"></div>
+          <details class="timing"><summary data-m="diary">My crowd diary</summary>
+            <label class="field-label" for="crowd-observation" data-m="crowdLabel">What did you observe?</label>
+            <select id="crowd-observation"><option value="low" data-m="crowdLow">Light</option><option value="medium" data-m="crowdMedium">Moderate</option><option value="high" data-m="crowdHigh">Busy</option></select>
+            <button class="quiet" id="store-crowd" type="button" data-m="storeCrowd">Save to this device</button>
+            <output id="crowd-local" aria-live="polite"></output>
+          </details>
+        </section>
+      </div>
+      <div class="commute-grid secondary-tools">
+        <section class="mobility-card" aria-labelledby="cost-heading">
+          <h3 id="cost-heading" data-m="cost">Compare commute costs</h3>
+          <p data-m="costNote">Enter your own per-trip totals to compare the same journey. Use the same direction for both.</p>
+          <form id="cost-form">
+            <div class="field-row">
+              <div><label class="field-label" for="cost-current" data-m="current">Usual trip (₹)</label><input id="cost-current" type="number" min="0" max="10000" step="0.01" inputmode="decimal" required></div>
+              <div><label class="field-label" for="cost-new" data-m="alternative">Metro + connections (₹)</label><input id="cost-new" type="number" min="0" max="10000" step="0.01" inputmode="decimal" required></div>
+            </div>
+            <label class="field-label cost-label" for="cost-trips" data-m="trips">One-way trips per month</label>
+            <input id="cost-trips" type="number" min="1" max="180" step="1" inputmode="numeric" value="44" required>
+            <button class="quiet" type="submit" data-m="compare">Compare costs</button>
+            <output id="cost-output" aria-live="polite"></output>
+          </form>
+        </section>
+        <section class="mobility-card" aria-labelledby="access-heading">
+          <h3 id="access-heading" data-m="access">Access and station support</h3>
+          <p data-m="accessNote">Ask station staff to confirm a lift or step-free exit. Keep a trip link ready to share with someone you trust.</p>
+          <a id="station-help" class="quiet" href="https://punemetrorail.org/customer-care?lang=en-US" target="_blank" rel="noopener noreferrer" data-m="stationHelp">Operator help and contacts ↗</a>
+          <form id="civic-form">
+            <label class="field-label" for="civic-issue" data-m="report">Log a station issue</label>
+            <select id="civic-issue">
+              <option value="lift" data-m="issueLift">Lift or step-free access</option>
+              <option value="sign" data-m="issueSign">Unclear or missing signs</option>
+              <option value="connection" data-m="issueBus">Missing feeder connection</option>
+              <option value="pedestrian" data-m="issueWalk">Footpath or crossing issue</option>
+              <option value="crowd" data-m="issueCrowd">Crowding</option>
+              <option value="safety" data-m="issueSafety">Safety concern</option>
+              <option value="ticket" data-m="issueTicket">Ticketing issue</option>
+            </select>
+            <label class="field-label cost-label" for="issue-note" data-m="issueNote">Note (optional, no personal information)</label><input id="issue-note" maxlength="150" autocomplete="off">
+            <p class="small-note" data-m="reportNote">Uses the station selected above. Notes stay on this device until you download them.</p>
+            <div class="civic-actions"><button class="quiet" type="submit" data-m="log">Save issue</button><button class="quiet" id="export-issues" type="button" data-m="export">Download CSV</button></div>
+            <output id="civic-output" aria-live="polite"></output><p id="civic-summary" class="small-note"></p>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <div class="layout" id="sign-assistant">
+      <section class="panel" aria-labelledby="panel-title">
+        <div class="mode" role="group" data-label="serviceLabel" aria-label="Choose assistance">
+          <button type="button" data-mode="sign" aria-pressed="true"><span data-icon="scan"></span><span data-t="sign">Read a sign</span></button>
+          <button type="button" data-mode="last" aria-pressed="false"><span data-icon="route"></span><span data-t="last">Plan last mile</span></button>
+        </div>
+        <div class="panel-body">
+          <div class="panel-heading">
+            <h2 id="panel-title" data-t="signHead">What does this sign say?</h2>
+            <p id="panel-note" data-t="signSub">Add a photo, speak, or type a question.</p>
+          </div>
+          <p id="demo-note" class="notice" hidden data-t="demoNotice">Practice mode is available. Live help requires a Gemini connection.</p>
+          <form id="ask-form">
+            <div id="routes-fields" hidden>
+              <label class="field-label" for="station" data-t="station">Starting station</label>
+              <input id="station" list="stations" maxlength="150" autocomplete="off" data-placeholder="stationPlace" placeholder="e.g. Wakad Chowk">
+              <datalist id="stations"></datalist>
+              <div class="field-row">
+                <div>
+                  <label class="field-label" for="exit" data-t="exit">Exit or landmark (optional)</label>
+                  <input id="exit" maxlength="150" data-placeholder="exitPlace" placeholder="Enter the exit shown on the board">
+                </div>
+                <div>
+                  <label class="field-label" for="destination" data-t="destination">Destination</label>
+                  <input id="destination" maxlength="170" data-placeholder="destPlace" placeholder="e.g. Balewadi High Street">
+                </div>
+              </div>
+              <button class="quiet" id="gps" type="button"><span data-icon="locate"></span><span data-t="gps">Use my location</span></button>
+              <label class="check" id="at-exit-wrap" hidden><input type="checkbox" id="at-exit"><span data-t="atExit">I’m outside at the station exit</span></label>
+              <label class="field-label" for="preference" data-t="preference">How would you like to travel?</label>
+              <select id="preference">
+                <option value="walk" data-t="walk">Walk</option>
+                <option value="transit" data-t="transit">Bus / transit</option>
+                <option value="auto" data-t="auto">Auto</option>
+              </select>
+              <label class="check"><input type="checkbox" id="step-free"><span data-t="stepFree">I need a step-free route</span></label>
+            </div>
+
+            <div class="input-actions">
+              <label class="capture" for="photo" tabindex="0" role="button">
+                <span class="action-icon" data-icon="camera"></span>
+                <span><strong data-t="photo">Add a photo</strong><small data-t="photoSub">Sign, exit board or map</small></span>
+              </label>
+              <input id="photo" class="visually-hidden" type="file" accept="image/*" tabindex="-1">
+              <button class="capture" type="button" id="record" aria-pressed="false">
+                <span class="action-icon" data-icon="mic"></span>
+                <span><strong id="record-label" data-t="voice">Ask by voice</strong><small id="record-sub" data-t="voiceSub">Record a question</small></span>
+              </button>
+            </div>
+            <div id="attachments" class="attachments" hidden>
+              <div id="photo-chip" hidden><img id="photo-preview" alt=""><button type="button" id="remove-photo" data-t="removePhoto">Remove photo</button></div>
+              <div id="audio-chip" hidden><audio id="recording-preview" controls></audio><button type="button" id="remove-audio" data-t="removeAudio">Remove recording</button></div>
+            </div>
+            <label class="field-label" for="question" id="question-label" data-t="question">Your question</label>
+            <textarea id="question" maxlength="400" rows="2" data-placeholder="signPlace" placeholder="e.g. Which way is the lift?"></textarea>
+            <p id="status" class="status" role="status" aria-live="polite"></p>
+            <button class="submit" id="submit" type="submit"><span id="submit-label" data-t="help">Get my next step</span><span data-icon="arrow"></span></button>
+            <p class="privacy" data-t="privacy">Live help sends your selected photo, recording and location to Google.</p>
+          </form>
+
+          <section id="result" class="result" hidden tabindex="-1" aria-labelledby="next">
+            <p id="result-tag" class="result-tag" data-t="next">Your next step</p>
+            <h2 id="next"></h2>
+            <p id="detail"></p>
+            <div id="grounding" hidden>
+              <p id="ground-text" lang="en"></p>
+              <ul id="sources"></ul>
+            </div>
+            <button id="listen" class="quiet" type="button"><span data-icon="audio"></span><span id="listen-label" data-t="listen">Listen</span></button>
+            <audio id="speech-preview" class="speech" controls hidden></audio>
+            <div id="route-options" hidden></div>
+            <dl id="evidence" hidden></dl>
+          </section>
+        </div>
+      </section>
+
+      <aside aria-label="Metro line information" data-m-label="lineInfo">
+        <section class="practice">
+          <span class="practice-icon" data-icon="spark"></span>
+          <div><h2 data-t="practice">Try a practice sign</h2><p data-t="practiceSub">See how VaatSathi explains an exit board in your language.</p>
+          <button id="example" type="button" class="quiet"><span data-t="example">Use sample sign</span><span data-icon="arrow"></span></button></div>
+        </section>
+      </aside>
+    </div>
+    <details class="vision"><summary data-m="about">About VaatSathi</summary><p data-m="vision">VaatSathi helps Pune commuters put an entire journey together in one place. Its goals are to lower everyday travel costs, make public transport easier to use independently, and highlight recurring accessibility and connection gaps.</p></details>
+    <section class="v3" id="metro-hub" aria-labelledby="hub-title">
+      <header class="mobility-heading">
+        <p class="v3-label">VAATSATHI 3.0</p>
+        <h2 id="hub-title">Metro Hub</h2>
+        <p>Plan around your deadline, explore conditions and find help for every part of the journey.</p>
+      </header>
+      <nav class="v3-nav" aria-label="Metro Hub sections">
+        <a href="#hub-route">Route copilot</a><a href="#hub-network">Network and crowd</a>
+        <a href="#hub-safety">Safety</a><a href="#hub-community">Community</a>
+        <a href="#hub-guide">Rider guide</a><a href="#hub-data">Data and demo</a>
+      </nav>
+
+      <section class="mobility-card" id="hub-route" aria-labelledby="hub-route-title">
+        <h3 id="hub-route-title">Route copilot</h3>
+        <form id="v3-route">
+          <div class="v3-fields">
+            <label>Board at<select name="from" data-v3-station data-boardable required></select></label>
+            <label>Get off at<select name="to" data-v3-station data-boardable required></select></label>
+            <label>Start time · Pune<input name="start" type="time" required></label>
+            <label>Arrive by · Pune<input name="deadline" type="time"></label>
+            <label>Total budget · ₹<input name="budget" type="number" min="0" max="10000" placeholder="Optional"></label>
+            <label>First mile · minutes<input name="first" type="number" min="0" max="180" value="0"></label>
+            <label>Last mile · minutes<input name="last" type="number" min="0" max="180" value="0"></label>
+            <label>First and last mile cost · ₹<input name="extra" type="number" min="0" max="10000" value="0"></label>
+            <label>Start location<input name="origin" maxlength="120" placeholder="Optional, for Maps only"></label>
+            <label>Final destination<input name="destination" maxlength="120" placeholder="Optional, for Maps only"></label>
+          </div>
+          <div class="v3-actions">
+            <label><input type="checkbox" name="access"> Prefer step-free travel</label>
+            <label><input type="checkbox" name="crowd"> Prefer fewer crowds</label>
+          </div>
+          <div class="v3-actions">
+            <button class="v3-primary">Compare departures</button>
+            <button type="button" data-v3-action="next">Missed the train</button>
+            <label>Current confirmed station<select id="v3-recovery" data-v3-station data-boardable></select></label>
+            <button type="button" data-v3-action="recover">Replan from this station</button>
+          </div>
+        </form>
+        <p id="v3-route-status" role="status"></p>
+        <div id="v3-options" class="v3-grid"></div>
+        <div class="v3-actions" id="v3-route-actions" hidden>
+          <label>Ask about this itinerary <input id="v3-route-question" maxlength="180" placeholder="Optional. Leave out personal details."></label>
+          <button type="button" data-v3-action="explain">Explain with Gemini</button>
+          <button type="button" data-v3-action="save-trip">Save itinerary offline</button>
+          <button type="button" data-v3-action="share-trip">Copy trip link for family</button>
+        </div>
+        <p id="v3-explanation" role="status"></p>
+        <p id="v3-saved"></p>
+      </section>
+
+      <section class="mobility-card" id="hub-network" aria-labelledby="hub-network-title">
+        <h3 id="hub-network-title">Network and crowd</h3>
+        <p id="v3-network-state"></p>
+        <div id="v3-lines" class="v3-grid"></div>
+        <div class="v3-network">
+          <div id="v3-map" class="v3-map" aria-label="Station map. An accessible station selector follows."></div>
+          <div>
+            <label>Station details<select id="v3-station" data-v3-station></select></label>
+            <article id="v3-station-info"></article>
+            <p>Anonymous crowd report</p>
+            <div class="v3-actions">
+              <button type="button" data-crowd="light">Light</button><button type="button" data-crowd="moderate">Moderate</button>
+              <button type="button" data-crowd="packed">Packed</button>
+            </div>
+            <label><input id="v3-share-report" type="checkbox"> Share this report when community sync is enabled</label>
+          </div>
+        </div>
+        <div class="v3-actions">
+          <label>Heatmap corridor<select id="v3-heat-line">
+            <option value="purple">Purple Line</option><option value="blue">Blue Line</option><option value="pink" selected>Pink Line</option>
+          </select></label>
+          <label>Time band<select id="v3-band">
+            <option value="0">Now</option><option value="15">In 15 minutes</option><option value="30">In 30 minutes</option><option value="60">In an hour</option>
+          </select></label>
+        </div>
+        <div id="v3-heatmap" class="v3-heatmap" aria-label="Station crowd heatmap"></div>
+      </section>
+
+      <section class="mobility-card" id="hub-safety" aria-labelledby="hub-safety-title">
+        <h3 id="hub-safety-title">Safety and accessibility</h3>
+        <p>For urgent help, call or speak to station staff. The app’s reports do not dispatch emergency services. Tell staff your station and direction, and say if you need a lift or step-free assistance.</p>
+        <div class="v3-actions">
+          <a class="v3-primary" href="tel:112">Call India emergency services · 112</a>
+          <a href="tel:18002705501">Call Pune Metro control room · 1800 270 5501</a>
+          <a href="https://www.mha.gov.in/emergency-response-support-system-erss" target="_blank" rel="noopener">Emergency number source</a>
+          <a href="https://punemetrorail.org/customer-care?lang=en-US" target="_blank" rel="noopener">Metro contact source</a>
+        </div>
+        <p id="v3-last-safety"></p>
+        <details>
+          <summary>Report an incident or a street hazard</summary>
+          <form id="v3-safety-form">
+            <div class="v3-fields">
+              <label>Report type<select name="kind"><option value="incident">Incident</option><option value="hazard">Street hazard</option></select></label>
+              <label>Nearby station<select name="station" data-v3-station required></select></label>
+              <label>Category<select name="category"><option value="access">Accessibility</option><option value="hazard">Street or platform hazard</option><option value="security">Security</option><option value="medical">Medical</option></select></label>
+              <label>People affected<input name="people" type="number" min="1" max="100" value="1"></label>
+              <label>Short description<input name="title" maxlength="70" required></label>
+              <label>Details without personal information<textarea name="detail" maxlength="220"></textarea></label>
+            </div>
+            <div class="v3-actions"><label><input type="checkbox" name="share"> Send to app moderators if sync is configured</label><button>Save report</button></div>
+          </form>
+        </details>
+        <p id="v3-hazards"></p>
+        <details>
+          <summary>Incident queue and moderation</summary>
+          <p>The local queue is for this browser. Shared reports require moderator access. Priority scores are for review and do not determine emergency response.</p>
+          <form id="v3-admin">
+            <div class="v3-actions">
+              <label>Moderator key<input name="key" type="password" autocomplete="off" required></label>
+              <button>Open shared queue</button><button type="button" data-v3-action="logout">Exit shared queue</button>
+            </div>
+          </form>
+          <div id="v3-queue" class="v3-grid"></div>
+        </details>
+      </section>
+
+      <section class="mobility-card" id="hub-community" aria-labelledby="hub-community-title">
+        <h3 id="hub-community-title">Community board</h3>
+        <p id="v3-community-status"></p>
+        <div class="v3-actions">
+          <label>Filter<select id="v3-kind">
+            <option value="">All activity</option><option value="lost">Lost items</option><option value="found">Found items</option>
+            <option value="buddy">Travel buddies</option><option value="event">Station events</option><option value="feedback">Station feedback</option>
+          </select></label>
+          <label>Search<input id="v3-search" type="search" placeholder="Item, station or skill"></label>
+        </div>
+        <details>
+          <summary>Add an entry or find travel buddies</summary>
+          <form id="v3-community-form">
+            <div class="v3-fields">
+              <label>Type<select name="kind">
+                <option value="lost">Lost item</option><option value="found">Found item</option><option value="buddy">Travel buddy profile</option>
+                <option value="event">Station event</option><option value="feedback">Station feedback</option>
+              </select></label>
+              <label>Station<select name="station" data-v3-station required></select></label>
+              <label>Title or nickname<input name="title" required maxlength="70"></label>
+              <label>Details (no personal information)<textarea name="detail" maxlength="220"></textarea></label>
+              <label data-v3-buddy hidden>Travel window<select name="window"><option value="morning">Morning</option><option value="midday">Midday</option><option value="evening">Evening</option></select></label>
+              <label data-v3-buddy hidden>Skills or interests (comma separated)<input name="tags" maxlength="90"></label>
+              <label data-v3-event hidden>Event date<input type="date" name="date"></label>
+            </div>
+            <div class="v3-actions">
+              <label data-v3-buddy hidden><input type="checkbox" name="consent"> I opt in to buddy matching</label>
+              <label><input type="checkbox" name="share"> Share for review when sync is enabled</label><button>Save entry</button>
+            </div>
+          </form>
+        </details>
+        <div id="v3-matches" class="v3-grid"></div>
+        <h4>Builder and skills discovery</h4>
+        <div id="v3-builders" class="v3-grid"></div>
+        <div id="v3-activity" class="v3-grid"></div>
+      </section>
+
+      <section class="mobility-card" id="hub-guide" aria-labelledby="hub-guide-title">
+        <h3 id="hub-guide-title">First ride guide</h3>
+        <div id="v3-guide"></div>
+        <a href="#sign-assistant">Open the multilingual sign and voice assistant</a>
+      </section>
+
+      <section class="mobility-card" id="hub-data" aria-labelledby="hub-data-title">
+        <h3 id="hub-data-title">Data connections and simulator</h3>
+        <p id="v3-data-status"></p>
+        <div class="v3-actions">
+          <button type="button" data-v3-action="refresh">Check data connections</button>
+          <label>Simulated corridor<select id="v3-demo-line"><option value="purple">Purple</option><option value="blue">Blue</option><option value="pink">Pink</option></select></label>
+          <button type="button" data-v3-action="peak">Simulate morning peak</button>
+          <button type="button" data-v3-action="delay">Add simulated delay</button>
+          <button type="button" data-v3-action="suspend">Simulate suspension</button>
+          <button type="button" data-v3-action="spike">Simulate station crowding</button>
+          <button type="button" data-v3-action="incident">Simulate an incident</button>
+          <button type="button" data-v3-action="reset">Exit and reset simulation</button>
+        </div>
+        <p>Simulation is isolated to this tab. Shared entries and operator readings are kept separate.</p>
+      </section>
+      <div id="v3-alert" class="v3-alert" role="status" hidden></div>
+    </section>
+  </main>
+  <footer><strong>VaatSathi</strong><span data-t="track">Civic and Community Tools</span><span data-t="team">Ved Khairnar (Lead) · Yugraj Mangate · Rajesh Kakade · Gaurav Ghanwat</span></footer>
+<script type="module">
+const sidebar=document.getElementById('module-sidebar'), toggle=document.getElementById('module-toggle'), main=document.getElementById('assistant');
+const journey=document.getElementById('journey'), hub=document.getElementById('metro-hub');
+const hero=main.querySelector('.metro-hero'), linePicker=main.querySelector('.line-picker'), vision=main.querySelector('.vision');
+const board=document.getElementById('stations-board'), sign=document.getElementById('sign-assistant');
+const journeyHead=journey.querySelector('.mobility-heading'), grids=[...journey.querySelectorAll('.commute-grid')];
+const legacy=[document.getElementById('journey-form'),...['feed-heading','cost-heading','access-heading'].map(id=>document.getElementById(id).closest('section'))];
+const hubHead=hub.querySelector('header'), hubNav=hub.querySelector('.v3-nav'), hubSections=[...hub.querySelectorAll(':scope > section')];
+const pages=new Set([...sidebar.querySelectorAll('[data-module]')].map(a=>a.dataset.module));
+const aliases={'assistant':'home','metro-hub':'hub-route','station-heading':'stations-board','journey-heading':'journey','panel-title':'sign-assistant'};
+const set=(el,show)=>{if(el)el.hidden=!show;};
+function route(scroll=false){
+ let raw=location.hash.slice(1), key=aliases[raw]||raw;
+ if(!pages.has(key)){const target=document.getElementById(raw);key=target?.closest('[id^="hub-"]')?.id||'home';}
+ const old=key==='journey'||['feed-heading','cost-heading','access-heading'].includes(key);
+ const modern=key.startsWith('hub-');
+ set(hero,key==='home');set(vision,key==='home');set(linePicker,key==='home'||key==='stations-board');set(board,key==='stations-board');set(sign,key==='sign-assistant');
+ set(journey,old);set(journeyHead,key==='journey');legacy.forEach((el,i)=>set(el,key===['journey','feed-heading','cost-heading','access-heading'][i]));grids.forEach(g=>{set(g,[...g.children].some(c=>!c.hidden));g.classList.add('module-single');});
+ set(hub,modern);set(hubHead,modern);set(hubNav,false);hubSections.forEach(el=>set(el,key===el.id));
+ sidebar.querySelectorAll('[data-module]').forEach(a=>{if(a.dataset.module===key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+ closeMenu();if(scroll){window.scrollTo(0,0);main.focus({preventScroll:true});}
+}
+const edge = document.getElementById('module-edge');
+let pinned = false;
+
+function setMenu(open) {
+  sidebar.classList.toggle('module-open', open);
+  document.body.classList.toggle('module-content-shifted', open);
+  sidebar.inert = !open;
+  toggle.setAttribute('aria-expanded', String(open));
+}
+
+function closeMenu() {
+  pinned = false;
+  setMenu(false);
+}
+
+edge.addEventListener('pointerenter', event => {
+  if (event.pointerType === 'mouse') setMenu(true);
+});
+sidebar.addEventListener('pointerleave', event => {
+  if (event.pointerType === 'mouse' && !pinned && !sidebar.contains(document.activeElement)) {
+    closeMenu();
+  }
+});
+sidebar.addEventListener('focusout', event => {
+  if (!pinned && !sidebar.contains(event.relatedTarget) && !sidebar.matches(':hover')) {
+    closeMenu();
+  }
+});
+toggle.addEventListener('click', () => {
+  if (sidebar.classList.contains('module-open')) {
+    closeMenu();
+    return;
+  }
+  pinned = true;
+  setMenu(true);
+  if (matchMedia('(max-width: 900px)').matches) sidebar.scrollIntoView({ block: 'start' });
+  sidebar.querySelector('[aria-current="page"]')?.focus();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && sidebar.classList.contains('module-open')) {
+    closeMenu();
+    toggle.focus();
+  }
+});
+sidebar.addEventListener('click', event => {
+  const link = event.target.closest('[data-module]');
+  if (link && location.hash === link.hash) {
+    event.preventDefault();
+    route(true);
+  }
+});
+window.addEventListener('hashchange',()=>route(true));
+const header=document.querySelector('.site-head');const size=()=>document.body.style.setProperty('--module-header',header.getBoundingClientRect().height+'px');size();window.addEventListener('resize',size);if('ResizeObserver' in window)new ResizeObserver(size).observe(header);
+const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});const tick=()=>{document.getElementById('module-clock').textContent=fmt.format(new Date());};tick();setInterval(tick,1000);
+document.body.classList.add('module-shell');sidebar.hidden=false;toggle.hidden=false;if(!location.hash&&new URLSearchParams(location.search).has('from'))history.replaceState(null,'',location.pathname+location.search+'#hub-route');route();
+</script>
+</body>
+</html>

@@ -2,6 +2,18 @@
 
 Newest first. Each entry: decision, why, and how to undo if needed.
 
+## 5 Dec 2026 (12:15): teammate's app becomes the base (local branch `mitra-base`)
+
+- **Decision (lead):** use https://github.com/Mitra-2004/vaatsathi (MIT since `784eb8a`; latest `55dc243`) as the app base. Our work is added on top of it. The lead accepts the commit-time risk; GDG said it is allowed.
+- **Replaced:** the Next.js app from `build` (still on branch `build`). docs/, data/, scripts/secret-scan.sh, .githooks, vercel.json and the deploy script are kept.
+- **Our additions to his code:**
+  - Model defaults `gemini-3.8-flash` (his `gemini-3.5-flash-lite` / `gemini-4-hydrogen` return 404 for our key).
+  - Upstream timeout 90 s (was 22 s).
+  - `/line-3d`: the night viaduct in vanilla three.js (vendored, MIT), linked from his sidebar and hero.
+  - Our verified station JSON served for 3D.
+  - Private docs excluded from Docker/gcloud uploads.
+- **Tests:** his 12 tests pass.
+
 ## 5 Dec 2026 (build): Gemini free-tier limits found during P1
 
 - **Quota:** the free tier allows **20 requests/day per model** for `gemini-3.8-flash` (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`, quotaValue 20). It resets at 13:30 IST. Our own tests used it up by ~10:45.

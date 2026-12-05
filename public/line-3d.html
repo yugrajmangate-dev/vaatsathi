@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pink Line 3D · VaatSathi</title>
+  <link rel="icon" href="/favicon.png">
+  <meta name="theme-color" content="#07070d">
+  <script type="importmap">
+    { "imports": { "three": "/vendor/three.module.js", "three/addons/controls/OrbitControls.js": "/vendor/OrbitControls.js" } }
+  </script>
+  <style>
+    :root { --bg:#07070d; --surface:#14141f; --line:#2a2a3a; --ink:#f5f5f7; --muted:#a1a1b5; --pink:#ff2e88; --cyan:#22d3ee; --amber:#f5b83d; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+      font-family: "Noto Sans Devanagari", "Noto Sans", system-ui, -apple-system, sans-serif; overflow: hidden; }
+    #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+    header { position: fixed; top: 0; left: 0; right: 0; display: flex; gap: .75rem; align-items: center;
+      padding: max(.75rem, env(safe-area-inset-top)) 1rem .75rem; background: linear-gradient(#07070df0, #07070d00); z-index: 2; }
+    header a.back { color: var(--ink); text-decoration: none; font-weight: 700; border: 1px solid var(--line);
+      border-radius: .75rem; padding: .55rem .9rem; background: #14141fcc; min-height: 44px; display: inline-flex; align-items: center; }
+    header h1 { font-size: 1.05rem; margin: 0; flex: 1; }
+    header h1 span { color: var(--pink); }
+    .langs { display: flex; border: 1px solid var(--line); border-radius: .75rem; overflow: hidden; background: #14141fcc; }
+    .langs button { background: none; border: 0; color: var(--ink); font: inherit; font-weight: 700; padding: .5rem .7rem; min-height: 44px; cursor: pointer; }
+    .langs button[aria-pressed="true"] { background: var(--pink); color: var(--bg); }
+    .labels { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+    .label { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; text-align: center;
+      background: #07070de0; border: 1px solid var(--line); border-radius: .5rem; padding: .2rem .5rem; font-size: .8rem; font-weight: 700;
+      transition: opacity .25s; }
+    .label small { display: block; font-weight: 400; color: var(--muted); font-size: .68rem; }
+    .label.focus { border-color: var(--cyan); }
+    .label.closed { color: var(--muted); }
+    #card { position: fixed; left: 1rem; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); max-width: 32rem; margin: 0 auto;
+      background: #0b0b12f2; border: 1px solid var(--line); border-radius: 1rem; padding: 1rem; z-index: 3;
+      transform: translateY(140%); transition: transform .3s ease; }
+    #card.open { transform: none; }
+    #card .meta { font-size: .75rem; letter-spacing: .12em; color: var(--muted); font-weight: 700; }
+    #card .meta b { color: var(--amber); letter-spacing: normal; margin-left: .5rem; }
+    #card h2 { margin: .25rem 0 0; font-size: 1.6rem; }
+    #card p { margin: .2rem 0 0; color: var(--muted); font-size: .9rem; }
+    #card .row { display: flex; gap: .5rem; margin-top: .8rem; flex-wrap: wrap; }
+    #card a { flex: 1; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+      font-weight: 800; border-radius: .75rem; padding: 0 1rem; }
+    #card a.primary { background: var(--pink); color: var(--bg); }
+    #card a.ghost { border: 1px solid var(--line); color: var(--ink); }
+    .hint { position: fixed; left: 1rem; bottom: 1rem; z-index: 1; color: var(--muted); font-size: .8rem; background: #07070dcc; padding: .3rem .6rem; border-radius: .5rem; }
+    #fallback { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 2rem; }
+    :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { #card, .label { transition: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="back" href="/" id="back">← VaatSathi</a>
+    <h1><span>Pink Line</span> · <span id="title-sub">3D</span></h1>
+    <div class="langs" role="group" aria-label="Language">
+      <button data-lang="mr" lang="mr">मराठी</button><button data-lang="hi" lang="hi">हिंदी</button><button data-lang="en">EN</button>
+    </div>
+  </header>
+  <canvas id="scene" aria-label="3D map of the Pink Line. Use the station list on the main page with a screen reader."></canvas>
+  <div class="labels" id="labels" aria-hidden="true"></div>
+  <p class="hint" id="hint">Tap a station · drag to rotate · pinch to zoom</p>
+  <section id="card" aria-live="polite">
+    <div class="meta" id="card-meta"></div>
+    <h2 id="card-name"></h2>
+    <p id="card-alt"></p>
+    <div class="row">
+      <a class="primary" id="card-ask" href="/#sign-assistant">Ask VaatSathi here</a>
+      <a class="ghost" id="card-plan" href="/#journey">Plan a trip</a>
+    </div>
+  </section>
+  <div id="fallback"><p>3D is not available on this device. <a href="/" style="color:#22d3ee">Back to VaatSathi</a></p></div>
+  <script type="module" src="/line-3d.mjs"></script>
+</body>
+</html>
