@@ -29,7 +29,10 @@
       background: #07070de0; border: 1px solid var(--line); border-radius: .5rem; padding: .2rem .5rem; font-size: .8rem; font-weight: 700;
       transition: opacity .25s; }
     .label small { display: block; font-weight: 400; color: var(--muted); font-size: .68rem; }
+    .label { border-color: color-mix(in srgb, var(--line, #2a2a3a) 55%, #2a2a3a); }
     .label.focus { border-color: var(--cyan); }
+    .line-chip { display: inline-block; padding: .05rem .45rem; border-radius: 999px; font-weight: 800; letter-spacing: normal; color: #0b0b12; background: var(--line); }
+    #card .meta b.ix { color: #fff; margin-left: .5rem; letter-spacing: normal; }
     .label.closed { color: var(--muted); }
     #card { position: fixed; left: 1rem; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); max-width: 32rem; margin: 0 auto;
       background: #0b0b12f2; border: 1px solid var(--line); border-radius: 1rem; padding: 1rem; z-index: 3;
@@ -97,7 +100,7 @@
   <div class="strip" aria-label="Pink Line">
     <p id="network-note" class="network-note"></p>
     <div class="strip-track"><div class="strip-line"></div><div id="strip-dots"></div><span id="strip-train" class="strip-train" aria-hidden="true"></span></div>
-    <div class="strip-ends"><span>Maan</span><span>District Court</span></div>
+    <div class="strip-ends"><span>Maan</span><span>Pink Line</span><span>District Court</span></div>
   </div>
   <p class="hint" id="hint">Tap a station · drag to rotate · pinch to zoom</p>
   <section id="card" aria-live="polite">

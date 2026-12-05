@@ -1,4 +1,4 @@
-const cacheName = 'vaatsathi-shell-v3.7.0'; // 5 Dec: merged teammate's themes/icons + our camera, location, 3D, history
+const cacheName = 'vaatsathi-shell-v3.8.0'; // 5 Dec: merged teammate's themes/icons + our camera, location, 3D, history
 const shell = [
   '/', '/app.js', '/strings.js', '/style.css', '/mobility.css', '/mobility.mjs', '/network.mjs',
   '/station-data.mjs', '/favicon.ico', '/favicon.png', '/icon.svg', '/apple-touch-icon.png',

@@ -13,7 +13,7 @@ A Marathi / Hindi / English companion for first-time, elderly, low-literacy and 
 | What | URL |
 |---|---|
 | Live app (Cloud Run, `asia-south1`) | https://vaatsathi-785491220359.asia-south1.run.app |
-| Pink Line 3D | https://vaatsathi-785491220359.asia-south1.run.app/line-3d |
+| Pune Metro 3D (all three lines) | https://vaatsathi-785491220359.asia-south1.run.app/line-3d |
 | Health check | https://vaatsathi-785491220359.asia-south1.run.app/api/health |
 | Mirror (Vercel, redirects to Cloud Run) | https://vaatsathi-x007.vercel.app |
 | Source | https://github.com/yugrajmangate-dev/vaatsathi |
@@ -41,7 +41,12 @@ A Marathi / Hindi / English companion for first-time, elderly, low-literacy and 
 
 **See the network**
 - **Pink Line 3D:**
-  - **Scene:** an elevated viaduct through a night city, with glow, station light beams, traffic and a three-car train. The Purple and Blue lines join it at the District Court interchange.
+  - **Scene:** all three lines as built, through a night city with glow, station light beams, traffic and a train on each line:
+    - **Pink Line:** elevated.
+    - **Purple Line:** elevated from PCMC to Khadki, then a ramp (Range Hill, under construction) into a tunnel, underground through Shivajinagar, District Court, Kasba Peth, Mandai and Swargate.
+    - **Blue / Aqua Line:** fully elevated.
+    - **District Court:** the marked three-line interchange.
+    - Every station on every line is tappable.
   - **Controls:** a "Go to station" picker, "Tour the line" (station by station), "Ride the train", and tap-to-fly.
   - **Line strip:** shows every stop and the train moving.
   - **Station card:** the next stops in each direction, linked back to the assistant for that station.
