@@ -2,7 +2,7 @@
 import { GoogleGenAI, ThinkingLevel, type Part } from "@google/genai";
 import { ASK_RESPONSE_SCHEMA, ASK_SYSTEM_INSTRUCTION, TTS_STYLE, TTS_VOICE } from "./prompts";
 import { buildStationContext } from "./stations";
-import type { AskRequest, AskResponse, Lang } from "./types";
+import type { AskRequest, AskResponse } from "./types";
 
 // Free-tier gemini-3.8-flash on 5 Dec: 3–30 s per call, with intermittent 503 "high demand",
 // 429 and empty 404 responses. Retry until a 52 s deadline (inside maxDuration 60, PLAN.md §2a).
