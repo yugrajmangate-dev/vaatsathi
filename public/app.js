@@ -1,4 +1,5 @@
 import { strings } from '/strings.js';
+import { locate } from '/locate.mjs';
 import { activeMetroLine, initMobility, setMobilityLanguage } from '/mobility.mjs';
 
 const byId = id => document.getElementById(id);
@@ -290,22 +291,28 @@ micButton.addEventListener('click', async () => {
 });
 
 const gpsButton = byId('gps');
+let stopLocating;
 gpsButton.addEventListener('click', () => {
-  if (!navigator.geolocation) return status('gpsFailed');
+  stopLocating?.();
   status('gpsPending');
   gpsButton.disabled = true;
-  navigator.geolocation.getCurrentPosition(({ coords }) => {
-    position = { latitude: coords.latitude, longitude: coords.longitude, accuracy: coords.accuracy };
-    byId('at-exit').checked = false;
-    byId('at-exit-wrap').hidden = false;
-    gpsButton.disabled = false;
-    status(position.accuracy <= 40 ? 'gpsReady' : 'gpsWeak');
-  }, () => {
-    position = undefined;
-    byId('at-exit-wrap').hidden = true;
-    gpsButton.disabled = false;
-    status('gpsFailed');
-  }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
+  // Live fix: show the first (coarse) position at once, keep refining up to 20 s (public/locate.mjs).
+  stopLocating = locate({
+    onFix: fix => {
+      position = fix;
+      byId('at-exit').checked = false;
+      byId('at-exit-wrap').hidden = false;
+      status(fix.accuracy <= 40 ? 'gpsReady' : 'gpsWeak');
+    },
+    onDone: (best, reason) => {
+      gpsButton.disabled = false;
+      stopLocating = undefined;
+      if (best) return status(best.accuracy <= 40 ? 'gpsReady' : 'gpsWeak');
+      position = undefined;
+      byId('at-exit-wrap').hidden = true;
+      status(reason === 'denied' ? 'gpsDenied' : 'gpsFailed');
+    }
+  });
 });
 
 function directionsFallback(data) {

@@ -31,6 +31,7 @@ const staticFiles = {
   '/favicon.png': ['favicon.png', 'image/png'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
   // Pink Line 3D (added 5 Dec): standalone page, three.js vendored (MIT, see public/vendor/THREE-LICENSE.txt)
+  '/locate.mjs': ['locate.mjs', 'text/javascript; charset=utf-8'],
   '/line-3d': ['line-3d.html', 'text/html; charset=utf-8'],
   '/line-3d.mjs': ['line-3d.mjs', 'text/javascript; charset=utf-8'],
   '/pink-line-stations.json': ['pink-line-stations.json', 'application/json; charset=utf-8'],
