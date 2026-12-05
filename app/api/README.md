@@ -8,4 +8,4 @@ Only `health/` exists before the build clock starts. The other route handlers ar
 | `/api/ask` | POST (JSON, base64 media) | P1 |
 | `/api/speak` | POST (JSON) → `audio/wav` | P2 |
 
-All Gemini calls happen here, server-side. The API key never reaches the browser. Every route sets `runtime = "nodejs"` and `maxDuration = 60` (Vercel Hobby limits in `docs/PLAN.md` §2a).
+All Gemini calls happen here, server-side. The API key never reaches the browser. Every route sets `runtime = "nodejs"` and `maxDuration = 120` (Vercel Hobby limits in `docs/PLAN.md` §2a).

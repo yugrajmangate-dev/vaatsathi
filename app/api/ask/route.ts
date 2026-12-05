@@ -4,7 +4,7 @@ import { getStation } from "@/lib/stations";
 import { isLang, type AskRequest, type MediaPart } from "@/lib/types";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 120;
 export const dynamic = "force-dynamic";
 
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);

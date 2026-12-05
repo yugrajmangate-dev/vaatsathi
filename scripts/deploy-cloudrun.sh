@@ -83,7 +83,7 @@ args=(run deploy "$SERVICE"
   --max-instances "$MAX_INSTANCES"
   --memory 512Mi
   --cpu 1
-  --timeout 60
+  --timeout 120
   --update-secrets "GEMINI_API_KEY=${SECRET}:latest"
   --update-env-vars "GEMINI_MODEL=${GEMINI_MODEL},GEMINI_TTS_MODEL=${GEMINI_TTS_MODEL}"
   --quiet

@@ -2,7 +2,7 @@ import { speak } from "@/lib/gemini";
 import { checkLimit, clientId, withSlot } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 120;
 export const dynamic = "force-dynamic";
 
 const browserFallback = () =>

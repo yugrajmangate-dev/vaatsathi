@@ -17,7 +17,7 @@ interface AskInput {
   audio?: Blob;
 }
 
-const CLIENT_TIMEOUT_MS = 58_000; // server retries Gemini until 52 s
+const CLIENT_TIMEOUT_MS = 110_000; // server retries Gemini until 100 s
 
 export function useAsk() {
   const [state, setState] = useState<AskState>("idle");

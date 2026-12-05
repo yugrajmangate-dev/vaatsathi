@@ -5,9 +5,9 @@ import { buildStationContext } from "./stations";
 import type { AskRequest, AskResponse } from "./types";
 
 // Free-tier gemini-3.8-flash on 5 Dec: 3–30 s per call, with intermittent 503 "high demand",
-// 429 and empty 404 responses. Retry until a 52 s deadline (inside maxDuration 60, PLAN.md §2a).
-const DEADLINE_MS = 52_000;
-const ATTEMPT_MS = 30_000;
+// 429 and empty 404 responses. Retry until a 100 s deadline (inside maxDuration 120, PLAN.md §2a).
+const DEADLINE_MS = 100_000;
+const ATTEMPT_MS = 50_000;
 
 let client: GoogleGenAI | null = null;
 function ai(): GoogleGenAI {
