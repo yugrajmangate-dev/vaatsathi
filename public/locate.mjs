@@ -3,7 +3,8 @@
 // that timed out after 7–8 s indoors and on moving trains.
 //
 // locate({ onFix(fix), onDone(bestFixOrNull, reason), good = 40, maxMs = 20000 }) → cancel()
-// reason: 'good' | 'timeout' | 'denied' | 'unsupported' | 'cancel'
+// reason: 'good' | 'timeout' | 'denied' | 'unavailable' | 'unsupported' | 'cancel'
+// 'unavailable' = the device itself reported no position (code 2/3), e.g. a laptop without Wi-Fi location.
 export function locate({ onFix, onDone, good = 40, maxMs = 20000 }) {
   const geo = navigator.geolocation;
   if (!geo) {
@@ -14,11 +15,13 @@ export function locate({ onFix, onDone, good = 40, maxMs = 20000 }) {
   let finished = false;
   let watchId;
   let timer;
+  let lastError = 0;
   const finish = reason => {
     if (finished) return;
     finished = true;
     if (watchId !== undefined) geo.clearWatch(watchId);
     clearTimeout(timer);
+    if (!best && reason === 'timeout' && lastError) reason = 'unavailable';
     onDone?.(best, best ? reason : reason === 'good' ? 'timeout' : reason);
   };
   const take = ({ coords }) => {
@@ -32,6 +35,7 @@ export function locate({ onFix, onDone, good = 40, maxMs = 20000 }) {
   };
   const fail = err => {
     if (err?.code === 1) finish('denied'); // permission denied: stop at once
+    lastError = err?.code || 2;
     // POSITION_UNAVAILABLE / TIMEOUT: keep waiting for the watch until maxMs
   };
   // 1) quick coarse fix (Wi-Fi / cell, may be cached up to a minute) so the rider sees something fast

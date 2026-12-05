@@ -372,7 +372,7 @@ gpsButton.addEventListener('click', () => {
       if (best) return status(best.accuracy <= 40 ? 'gpsReady' : 'gpsWeak');
       position = undefined;
       byId('at-exit-wrap').hidden = true;
-      status(reason === 'denied' ? 'gpsDenied' : 'gpsFailed');
+      status(reason === 'denied' ? 'gpsDenied' : reason === 'unavailable' || reason === 'timeout' ? 'gpsUnavailable' : 'gpsFailed');
     }
   });
 });
