@@ -17,6 +17,11 @@ _Last updated: Sat 5 Dec 2026, 09:45 IST. Day-of setup done on the local branch 
 - [x] `scripts/deploy-cloudrun.sh` + `DEPLOY.md` §5 prepared for GDG credits (not run)
 - [x] `docs/BUILD_PROMPTS_CLAUDE_CODE.md` (P1 → P2 → P3 → P5 → P4 → P6, E1–E4)
 
+## Live (5 Dec, 12:00)
+- [x] **Cloud Run (real app):** https://vaatsathi-785491220359.asia-south1.run.app, project `gdp-event-acst5j` (GDG event credit, temporary billing until 23:47 tonight), service `vaatsathi`, `asia-south1`, revision `vaatsathi-00001-dq5`. Real Marathi question answered in ~10 s.
+- [x] Gemini key from the event project in `.env.local`, Vercel (Preview + Production) and Secret Manager (`gemini-api-key`).
+- [x] Vercel preview with the real key: Hindi question answered in ~18 s.
+
 ## Next
 - [ ] Before boarding: photos of real signs → `~/Desktop/metrohack/test-photos/`; phones logged in to Vercel (or a Share link)
 - [ ] Ask GDG at check-in: Google Cloud credits for Cloud Run? Is the teammate's friend's early repo a problem?
