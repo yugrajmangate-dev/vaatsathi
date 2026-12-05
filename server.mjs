@@ -32,12 +32,13 @@ const staticFiles = {
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
   // Pink Line 3D (added 5 Dec): standalone page, three.js vendored (MIT, see public/vendor/THREE-LICENSE.txt)
   '/locate.mjs': ['locate.mjs', 'text/javascript; charset=utf-8'],
+  '/history.mjs': ['history.mjs', 'text/javascript; charset=utf-8'],
+  '/hub-extras.mjs': ['hub-extras.mjs', 'text/javascript; charset=utf-8'],
   '/line-3d': ['line-3d.html', 'text/html; charset=utf-8'],
   '/line-3d.mjs': ['line-3d.mjs', 'text/javascript; charset=utf-8'],
   '/pink-line-stations.json': ['pink-line-stations.json', 'application/json; charset=utf-8'],
   '/vendor/three.module.js': ['vendor/three.module.js', 'text/javascript; charset=utf-8'],
-  '/vendor/three.core.js': ['vendor/three.core.js', 'text/javascript; charset=utf-8'],
-  '/vendor/OrbitControls.js': ['vendor/OrbitControls.js', 'text/javascript; charset=utf-8']
+  '/vendor/three.core.js': ['vendor/three.core.js', 'text/javascript; charset=utf-8']
 };
 const limit = 10 * 1024 * 1024;
 const sessions = new Map();
@@ -442,6 +443,12 @@ const server = createServer(async (req, res) => {
       } finally {
         inFlight--;
       }
+    }
+    // three.js addons for /line-3d (vendored, MIT): only plain .js files under public/vendor/addons
+    if (req.method === 'GET' && /^\/vendor\/addons\/(?:[a-z]+\/)?[A-Za-z]+\.js$/.test(path)) {
+      const bytes = await readFile(new URL(`./public${path}`, import.meta.url));
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
+      return res.end(bytes);
     }
     if (req.method === 'GET' && Object.hasOwn(staticFiles, path)) {
       const [name, type] = staticFiles[path];

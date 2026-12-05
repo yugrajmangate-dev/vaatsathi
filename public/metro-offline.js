@@ -1,8 +1,8 @@
-const cacheName = 'vaatsathi-shell-v3.1.0'; // bumped 5 Dec: camera, live location, 3D
+const cacheName = 'vaatsathi-shell-v3.2.0'; // bumped 5 Dec: camera, live location, 3D
 const shell = [
   '/', '/app.js', '/strings.js', '/style.css', '/mobility.css', '/mobility.mjs', '/network.mjs',
   '/station-data.mjs', '/favicon.png', '/practice-sign.png', '/metro-hub.css', '/metro-hub.mjs',
-  '/commute-core.mjs', '/metro.webmanifest', '/locate.mjs'
+  '/commute-core.mjs', '/metro.webmanifest', '/locate.mjs', '/history.mjs', '/hub-extras.mjs'
 ];
 
 self.addEventListener('install', event => {

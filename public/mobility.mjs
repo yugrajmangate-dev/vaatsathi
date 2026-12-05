@@ -1,6 +1,7 @@
 import { lines, stations, lineName, stationName, metroJourney, mapsDirections, mapsSearch, isBoardable } from '/network.mjs';
 import { stationBusStops, nearbyStation, stationCoordinates } from '/station-data.mjs';
 import { locate } from '/locate.mjs';
+import { logActivity } from '/history.mjs';
 
 const copy = {
   en: {
@@ -390,6 +391,7 @@ function renderTrip() {
   output.append(actions);
 }
 async function buildTrip() {
+  logActivity('commute', 'Planned a commute', { from: station(byId('board-station').value), to: station(byId('leave-station').value), origin: byId('journey-origin')?.value, destination: byId('journey-destination')?.value });
   routeRequest?.abort();
   const from = byId('board-station').value;
   const to = byId('leave-station').value;

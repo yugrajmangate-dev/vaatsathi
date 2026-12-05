@@ -2,6 +2,15 @@
 
 Newest first. Each entry: decision, why, and how to undo if needed.
 
+## 5 Dec 2026 (afternoon): tickets, history, live location, camera, richer 3D (branch `mitra-base`)
+
+- **Tickets:** VaatSathi does not sell tickets or take payments. It links to the official channels reported by Punekar News and Free Press Journal (Nov 2026): WhatsApp QR booking (+91 94201 01990, Line 3 and Lines 1 & 2), the Pune Metro app (store search links), and counters / TVMs / NCMC. To verify in the official app.
+- **History:** `public/history.mjs` + `hub-extras.mjs`. Local-only activity log (max 300 entries): stations, auto-detection, questions and answers, photos (no image data), commutes, tickets, 3D, language, navigation. Filter, CSV export and clear. Nothing is sent to the server.
+- **Live location:** `public/locate.mjs` (coarse fix, then watchPosition refinement). Auto-detect selects the station and line when within 330 m; a manual pick wins for 10 minutes.
+- **Camera:** getUserMedia viewfinder dialog next to "Add a photo".
+- **3D:** UnrealBloom (vendored three addons under `public/vendor/addons`, served by a locked-down route), fly-in, station light beams, street traffic, ride-the-train chase camera.
+- **Service worker:** cache bumped to v3.2.0 so returning phones get the new files.
+
 ## 5 Dec 2026 (12:15): teammate's app becomes the base (local branch `mitra-base`)
 
 - **Decision (lead):** use https://github.com/Mitra-2004/vaatsathi (MIT since `784eb8a`; latest `55dc243`) as the app base. Our work is added on top of it. The lead accepts the commit-time risk; GDG said it is allowed.

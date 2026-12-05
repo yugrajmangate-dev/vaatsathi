@@ -2,12 +2,17 @@
 // and a three-car train shuttling Maan ↔ District Court. Procedural only: no models, textures or network.
 // Station facts come from /pink-line-stations.json (Wikidata CC0 + Wikipedia CC BY-SA; docs in data/).
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { OrbitControls } from 'three/addons/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { logActivity } from '/history.mjs';
 
 const T = {
-  en: { sub: '3D', hint: 'Tap a station · drag to rotate · pinch to zoom', ask: 'Ask VaatSathi here', plan: 'Plan a trip', closed: 'Not open yet', back: '← VaatSathi' },
-  mr: { sub: '3D नकाशा', hint: 'स्टेशनवर टॅप करा · फिरवण्यासाठी ओढा · झूम करा', ask: 'इथे वाटसाथीला विचारा', plan: 'प्रवास ठरवा', closed: 'अजून सुरू नाही', back: '← वाटसाथी' },
-  hi: { sub: '3D नक्शा', hint: 'स्टेशन पर टैप करें · घुमाने के लिए खींचें · ज़ूम करें', ask: 'यहाँ वाटसाथी से पूछें', plan: 'यात्रा तय करें', closed: 'अभी शुरू नहीं', back: '← वाटसाथी' }
+  en: { ride: 'Ride the train', overview: 'Overview', sub: '3D', hint: 'Tap a station · drag to rotate · pinch to zoom', ask: 'Ask VaatSathi here', plan: 'Plan a trip', closed: 'Not open yet', back: '← VaatSathi' },
+  mr: { ride: 'गाडीतून प्रवास', overview: 'संपूर्ण लाईन', sub: '3D नकाशा', hint: 'स्टेशनवर टॅप करा · फिरवण्यासाठी ओढा · झूम करा', ask: 'इथे वाटसाथीला विचारा', plan: 'प्रवास ठरवा', closed: 'अजून सुरू नाही', back: '← वाटसाथी' },
+  hi: { ride: 'ट्रेन में सफ़र', overview: 'पूरी लाइन', sub: '3D नक्शा', hint: 'स्टेशन पर टैप करें · घुमाने के लिए खींचें · ज़ूम करें', ask: 'यहाँ वाटसाथी से पूछें', plan: 'यात्रा तय करें', closed: 'अभी शुरू नहीं', back: '← वाटसाथी' }
 };
 let lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('vaatsathi-language') || 'mr';
 if (!T[lang]) lang = 'mr';
@@ -42,6 +47,11 @@ scene.background = new THREE.Color('#07070d');
 scene.fog = new THREE.Fog('#07070d', 10, 34);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 140);
 camera.position.set(-6, 9, 13);
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.85, 0.5, 0.62);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
 const controls = new OrbitControls(camera, canvas);
 Object.assign(controls, { enablePan: false, enableDamping: true, minDistance: 1.5, maxDistance: 30, minPolarAngle: 0.3, maxPolarAngle: 1.32, autoRotate: !reduced, autoRotateSpeed: 0.3 });
 
@@ -163,22 +173,62 @@ const stationNodes = STATIONS.map((s, i) => {
   return { s, g, edgeMat, hit, label };
 });
 
+// light beam above every open station (cyan when focused), visible from the overview
+const beamGeo = new THREE.CylinderGeometry(0.035, 0.11, 2.2, 12, 1, true);
+stationNodes.forEach(n => {
+  const mat = new THREE.MeshBasicMaterial({ color: n.s.isOpen ? PINK : GREY, transparent: true, opacity: n.s.isOpen ? 0.28 : 0.1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const beam = new THREE.Mesh(beamGeo, mat);
+  beam.position.y = 1.3;
+  n.g.add(beam);
+  n.beamMat = mat;
+});
+
+// street traffic: warm headlights and red tail lights gliding along a few streets near the line
+const CARS = 220;
+const carMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.025, 0.09), new THREE.MeshBasicMaterial({ color: '#ffffff' }), CARS);
+const streets = [];
+for (let i = 0; i < 26; i++) {
+  const p = curve.getPointAt(rnd());
+  const vertical = rnd() > 0.5;
+  const off = (rnd() - 0.5) * 6;
+  streets.push({ x: vertical ? p.x + off : p.x - 9, z: vertical ? p.z - 9 : p.z + off, vertical });
+}
+const cars = Array.from({ length: CARS }, (_, i) => ({ st: streets[i % streets.length], u: rnd(), speed: 0.02 + rnd() * 0.04, dir: rnd() > 0.5 ? 1 : -1 }));
+cars.forEach((c, i) => carMesh.setColorAt(i, new THREE.Color(c.dir > 0 ? '#ffe2a8' : '#ff3b3b')));
+scene.add(carMesh);
+{
+  const roadMat = new THREE.MeshBasicMaterial({ color: '#1b1b26' });
+  streets.forEach(st => {
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(st.vertical ? 0.16 : 18, st.vertical ? 18 : 0.16), roadMat);
+    road.rotation.x = -Math.PI / 2;
+    road.position.set(st.vertical ? st.x : st.x + 9, 0.001, st.vertical ? st.z + 9 : st.z);
+    scene.add(road);
+  });
+}
+
 // train: three rounded cars with a lit window band and pink livery
-const train = [0, 1, 2].map(() => {
+const train = [0, 1, 2].map((_, carIndex) => {
   const car = new THREE.Group();
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.14, 4, 12), new THREE.MeshStandardMaterial({ color: '#e9e9ef', metalness: 0.3, roughness: 0.35 }));
   body.rotation.x = Math.PI / 2;
-  const windows = new THREE.Mesh(new THREE.BoxGeometry(0.102, 0.03, 0.17), new THREE.MeshBasicMaterial({ color: '#cfeeff' }));
+  const windows = new THREE.Mesh(new THREE.BoxGeometry(0.102, 0.03, 0.17), new THREE.MeshBasicMaterial({ color: new THREE.Color('#cfeeff').multiplyScalar(1.6) }));
   windows.position.y = 0.015;
   const livery = new THREE.Mesh(new THREE.BoxGeometry(0.104, 0.012, 0.2), new THREE.MeshBasicMaterial({ color: PINK }));
   livery.position.y = -0.025;
   car.add(body, windows, livery);
+  if (carIndex === 0) {
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), new THREE.MeshBasicMaterial({ color: '#fffbe6' }));
+    lamp.position.set(0, 0, 0.13);
+    car.add(lamp);
+  }
   scene.add(car);
   return car;
 });
 
 // --- interaction -------------------------------------------------------------------------
 let focus = -1;
+let ride = false;
+let intro = reduced ? 1 : 0; // 0 → 1 cinematic fly-in
 const card = document.getElementById('card');
 function applyLang() {
   document.documentElement.lang = lang;
@@ -188,6 +238,8 @@ function applyLang() {
   document.getElementById('back').textContent = T[lang].back;
   document.getElementById('card-ask').textContent = T[lang].ask;
   document.getElementById('card-plan').textContent = T[lang].plan;
+  document.getElementById('btn-ride').textContent = T[lang].ride;
+  document.getElementById('btn-overview').textContent = T[lang].overview;
   stationNodes.forEach(({ s, label }) => {
     label.innerHTML = '';
     label.append(nameOf(s));
@@ -207,8 +259,10 @@ function showCard(i) {
 }
 function setFocus(i) {
   focus = i;
+  logActivity('line3d', 'Explored station in 3D', { station: STATIONS[i].name_en });
   controls.autoRotate = false;
-  stationNodes.forEach((n, k) => n.edgeMat.color.copy(k === i ? CYAN : n.s.isOpen ? PINK : GREY));
+  ride = false;
+  stationNodes.forEach((n, k) => { n.edgeMat.color.copy(k === i ? CYAN : n.s.isOpen ? PINK : GREY); n.beamMat.color.copy(k === i ? CYAN : n.s.isOpen ? PINK : GREY); n.beamMat.opacity = k === i ? 0.55 : n.s.isOpen ? 0.28 : 0.1; });
   showCard(i);
 }
 document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => {
@@ -234,6 +288,8 @@ function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
+  composer.setSize(innerWidth, innerHeight);
+  bloom.setSize(innerWidth, innerHeight);
 }
 addEventListener('resize', resize);
 resize();
@@ -253,15 +309,44 @@ renderer.setAnimationLoop(() => {
     car.position.set(p.x, DECK_Y + 0.07, p.z);
     car.rotation.y = Math.atan2(tan.x, tan.z);
   });
+  // street traffic
+  const o3 = new THREE.Object3D();
+  cars.forEach((c, i) => {
+    c.u = (c.u + c.dir * c.speed * dt * 0.25 + 1) % 1;
+    const along = c.u * 18;
+    if (c.st.vertical) { o3.position.set(c.st.x + c.dir * 0.04, 0.02, c.st.z + along); o3.rotation.set(0, 0, 0); }
+    else { o3.position.set(c.st.x + along, 0.02, c.st.z + c.dir * 0.04); o3.rotation.set(0, Math.PI / 2, 0); }
+    o3.updateMatrix();
+    carMesh.setMatrixAt(i, o3.matrix);
+  });
+  carMesh.instanceMatrix.needsUpdate = true;
+  // cinematic fly-in: from high above Maan sweeping to the overview
+  if (intro < 1 && focus < 0 && !ride) {
+    intro = Math.min(1, intro + dt / 4.5);
+    const e = 1 - Math.pow(1 - intro, 3);
+    const start = points[0];
+    camera.position.set(THREE.MathUtils.lerp(start.x - 2, -6, e), THREE.MathUtils.lerp(22, 9, e), THREE.MathUtils.lerp(start.z + 2, 13, e));
+    controls.target.set(THREE.MathUtils.lerp(start.x, 0, e), 0, THREE.MathUtils.lerp(start.z, 0, e));
+  }
+  // ride the train: chase camera behind the first car
+  const wantBloom = ride ? 0.35 : 0.85;
+  bloom.strength += (wantBloom - bloom.strength) * Math.min(1, dt * 3);
+  stationNodes.forEach(n => { n.g.children[n.g.children.length - 1].visible = !ride; });
+  if (ride) {
+    const head = train[0];
+    const back = new THREE.Vector3(0.12, 0.3, -0.85).applyEuler(head.rotation).add(head.position);
+    camera.position.lerp(back, reduced ? 1 : 1 - Math.exp(-dt * 3));
+    controls.target.lerp(v.copy(head.position).add(new THREE.Vector3(0, 0.05, 0.6).applyEuler(head.rotation)), 1 - Math.exp(-dt * 4));
+  }
   // fly to the focused station
-  if (focus >= 0) {
+  if (focus >= 0 && !ride) {
     const p = points[focus];
     const k = reduced ? 1 : 1 - Math.exp(-dt * 2.5);
     controls.target.lerp(v.set(p.x, DECK_Y, p.z + 0.6), k);
     camera.position.lerp(v.set(p.x - 1.6, 2.4, p.z + 3.4), k * 0.6);
   }
   controls.update();
-  renderer.render(scene, camera);
+  composer.render();
   // DOM labels: termini + every 4th stop, or the focused stop and its neighbours
   stationNodes.forEach((n, i) => {
     const show = focus >= 0 ? Math.abs(i - focus) <= 1 : i % 4 === 0 || i === STATIONS.length - 1;
@@ -280,4 +365,21 @@ renderer.setAnimationLoop(() => {
     if (lowFor === 2) renderer.setPixelRatio(1);
     frames = 0; since = now;
   }
+});
+
+// ride / overview buttons
+document.getElementById('btn-ride').addEventListener('click', () => {
+  ride = !ride;
+  focus = -1;
+  card.classList.remove('open');
+  controls.autoRotate = false;
+  intro = 1;
+  logActivity('line3d', ride ? 'Rode the train in 3D' : 'Stopped riding');
+});
+document.getElementById('btn-overview').addEventListener('click', () => {
+  ride = false;
+  focus = -1;
+  intro = reduced ? 1 : 0;
+  card.classList.remove('open');
+  controls.autoRotate = !reduced;
 });

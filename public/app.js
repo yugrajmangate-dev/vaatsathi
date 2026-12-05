@@ -1,5 +1,6 @@
 import { strings } from '/strings.js';
 import { locate } from '/locate.mjs';
+import { logActivity } from '/history.mjs';
 import { activeMetroLine, initMobility, setMobilityLanguage } from '/mobility.mjs';
 
 const byId = id => document.getElementById(id);
@@ -202,6 +203,7 @@ byId('camera-shot').addEventListener('click', async () => {
   pendingPhoto = true;
   try {
     picture = await preparePhoto(new File([blob], 'camera.jpg', { type: 'image/jpeg' }));
+    logActivity('assistant', 'Captured a photo with the camera');
   } catch (error) {
     status(error.message === 'tooLarge' ? 'tooLarge' : 'invalidMedia');
   } finally {
@@ -221,6 +223,7 @@ photo.addEventListener('change', async () => {
   pendingPhoto = true;
   try {
     picture = await preparePhoto(file);
+    logActivity('assistant', 'Added a photo');
   } catch (error) {
     status(error.message === 'tooLarge' ? 'tooLarge' : 'invalidMedia');
   } finally {
@@ -515,6 +518,7 @@ form.addEventListener('submit', async event => {
     if (!response.ok) throw Error(answer.error);
     status();
     renderAnswer(answer);
+    logActivity(data.mode === 'last' ? 'lastmile' : 'assistant', data.mode === 'last' ? `Last mile to ${data.destination}` : `Asked${data.image ? ' (photo)' : ''}${data.audio ? ' (voice)' : ''}: ${data.question || '—'}`, { station: data.station, next: answer.next, sign: answer.signText });
   } catch (error) {
     if (controller.signal.aborted) return;
     status(strings.en[error.message] ? error.message : 'upstream');
