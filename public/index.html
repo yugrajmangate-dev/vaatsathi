@@ -4,10 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111121">
-  <meta name="description" content="VaatSathi helps you read a metro sign, ask in Marathi, Hindi or English, and plan the last mile in Pune.">
-  <title>VaatSathi 3.0 · Pune Metro Guide</title>
-  <link rel="manifest" href="/metro.webmanifest">
-  <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+  <meta name="description" content="VaatSarthi helps you read a metro sign, ask in Marathi, Hindi or English, and plan the last mile in Pune.">
+  <title>VaatSarthi 3.0 · Pune Metro Guide</title>
+  <link rel="manifest" href="/metro.webmanifest?v=6">
+  <link rel="icon" href="/favicon.ico?v=6" sizes="16x16 32x32 48x48 64x64">
+  <link rel="icon" href="/favicon.png?v=6" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6" sizes="180x180">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/mobility.css">
   <link rel="stylesheet" href="/metro-hub.css">
@@ -103,11 +105,41 @@ body.module-shell { --sidebar-width: 252px; }
   .module-shell .head-inner { gap: 6px; }
 }
 @media (max-width: 355px) {
-  .module-shell .brand img { width: 28px; height: 28px; }
-  .module-shell .brand { font-size: 17px; }
   .module-shell .lang button { padding-inline: 5px; }
 }
 @media (max-width: 319px) {
+  .module-shell .head-inner { flex-wrap: wrap; }
+}
+</style>
+<script>(()=>{try{document.documentElement.dataset.theme=localStorage.getItem('vaatsathi-theme')==='light'?'light':'dark'}catch{document.documentElement.dataset.theme='dark'}})()</script><style>
+#theme-toggle{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--control);color:var(--ink);font-size:20px;display:grid;place-items:center;cursor:pointer}
+html[data-theme=light]{color-scheme:light;--ink:#24182a;--muted:#655768;--paper:#f8f5f0;--white:#fff;--line:#ded5df;--navy:#f1eaf5;--panel:#fff;--control:#f8f5fa;--theme:#a01859;--accent:#98134d;--accent-dark:#780f3d;--rose:#f7e4ed;--glow:#d7207314}
+html[data-theme=light] body[data-line=purple]{--theme:#6638ac;--accent:#6945bc;--accent-dark:#50258f;--rose:#eee5fa;--glow:#8b51ff18}
+html[data-theme=light] body[data-line=blue]{--theme:#08658b;--accent:#12628c;--accent-dark:#084b6c;--rose:#e2f2fa;--glow:#009fdb18}
+html[data-theme=light] .site-head{background:#fffdfaf5}
+html[data-theme=light] .lang{background:#f0eaf1}
+html[data-theme=light] :is(.lang button[aria-pressed=true],.hero-actions .hero-cta,.hero-sign>span:first-child,.v3 .v3-primary){color:#fff}
+html[data-theme=light] .line-card{color:var(--ink)}
+html[data-theme=light] .hero-board{box-shadow:0 12px 30px #38204814}
+html[data-theme=light] :is(.panel,.line-card){box-shadow:0 8px 24px #38204810}
+html[data-theme=light] input::placeholder,html[data-theme=light] textarea::placeholder{color:var(--muted)}
+html[data-theme=light] .leg-tag[data-leg=purple]{--leg:#6638ac}
+html[data-theme=light] .leg-tag[data-leg=blue]{--leg:#08658b}
+html[data-theme=light] .leg-tag[data-leg=pink]{--leg:#a01859}
+html[data-theme=light] .v3-warning{color:#8a4200!important}
+html[data-theme=light] .metro-loader{background:var(--paper)}
+html[data-theme=light] .loader-board,html[data-theme=light] .loader-label{color:var(--ink)}
+.brand .brand-wordmark {
+  display: block;
+  width: 104px;
+  height: auto;
+}
+html[data-theme=light] .brand-wordmark--dark,
+html:not([data-theme=light]) .brand-wordmark--light {
+  display: none;
+}
+@media (max-width: 480px) {
+  #theme-toggle { width: 36px; font-size: 18px; }
   .module-shell .head-inner { flex-wrap: wrap; }
 }
 </style>
@@ -142,10 +174,12 @@ body.module-shell { --sidebar-width: 252px; }
       <button type="button" class="quiet" id="module-toggle" aria-label="Feature menu" aria-controls="module-sidebar" aria-expanded="false" hidden>
         <span class="module-menu-icon" aria-hidden="true"></span>
       </button>
-      <a class="brand" href="/" aria-label="VaatSathi">
-        <img width="40" height="40" src="/favicon.png" class="brand-icon" alt="">
-        <span>VaatSathi <small lang="mr">वाटसाथी</small></span>
+      <a class="brand" href="/" aria-label="VaatSarthi">
+        <img class="brand-wordmark brand-wordmark--dark" width="960" height="241" src="/vaatsarthi-wordmark-dark.webp" alt="">
+        <img class="brand-wordmark brand-wordmark--light" width="960" height="241" src="/vaatsarthi-wordmark-light.webp" alt="">
+        <small lang="mr">वाटसाथी</small>
       </a>
+      <button type="button" id="theme-toggle" aria-label="Switch to light mode">☀</button>
       <div class="lang" role="group" aria-label="Language">
         <button type="button" lang="mr" data-lang="mr">मराठी</button>
         <button type="button" lang="hi" data-lang="hi">हिन्दी</button>
@@ -154,9 +188,13 @@ body.module-shell { --sidebar-width: 252px; }
     </div>
   </header>
 <div id="module-edge" aria-hidden="true"></div>
-<nav id="module-sidebar" aria-label="VaatSathi features" hidden inert><div class="module-sidebar-inner"><div class="module-caption">VAATSATHI · METRO HUB</div><a href="#home" data-module="home"><span class="module-icon" aria-hidden="true">⌂</span><span><strong>Home</strong><small>Overview</small></span></a><a href="#stations-board" data-module="stations-board"><span class="module-icon" aria-hidden="true">◎</span><span><strong>Stations</strong><small>Metro lines and GPS</small></span></a><a href="#journey" data-module="journey"><span class="module-icon" aria-hidden="true">↗</span><span><strong>Commute planner</strong><small>First and last mile</small></span></a><a href="#hub-route" data-module="hub-route"><span class="module-icon" aria-hidden="true">⇄</span><span><strong>Route copilot</strong><small>Intelligent journeys</small></span></a><a href="#hub-network" data-module="hub-network"><span class="module-icon" aria-hidden="true">▦</span><span><strong>Crowd intelligence</strong><small>Network and occupancy</small></span></a><a href="#feed-heading" data-module="feed-heading"><span class="module-icon" aria-hidden="true">▤</span><span><strong>Crowds &amp; feeders</strong><small>Bus connections</small></span></a><a href="#cost-heading" data-module="cost-heading"><span class="module-icon" aria-hidden="true">₹</span><span><strong>Cost comparison</strong><small>Travel savings</small></span></a><a href="#sign-assistant" data-module="sign-assistant"><span class="module-icon" aria-hidden="true">✧</span><span><strong>AI travel assistant</strong><small>Camera, voice and last mile</small></span></a><a href="#hub-safety" data-module="hub-safety"><span class="module-icon" aria-hidden="true">⊕</span><span><strong>Safety</strong><small>Incidents and accessibility</small></span></a><a href="#access-heading" data-module="access-heading"><span class="module-icon" aria-hidden="true">✓</span><span><strong>Station support</strong><small>Feedback and CSV</small></span></a><a href="#hub-community" data-module="hub-community"><span class="module-icon" aria-hidden="true">♧</span><span><strong>Community</strong><small>Lost &amp; found, buddies, builders</small></span></a><a href="#hub-tickets" data-module="hub-tickets"><span class="module-icon" aria-hidden="true">🎫</span><span><strong>Buy ticket</strong><small>Official QR tickets</small></span></a><a href="#hub-history" data-module="hub-history"><span class="module-icon" aria-hidden="true">↺</span><span><strong>My history</strong><small>Everything you did, on this phone</small></span></a><a href="/line-3d"><span class="module-icon" aria-hidden="true">◈</span><span><strong>Pink Line 3D</strong><small>Explore the elevated line</small></span></a><a href="#hub-guide" data-module="hub-guide"><span class="module-icon" aria-hidden="true">?</span><span><strong>Rider guide</strong><small>First-time travel</small></span></a><a href="#hub-data" data-module="hub-data"><span class="module-icon" aria-hidden="true">⚙</span><span><strong>Data &amp; simulator</strong><small>Connections and demo</small></span></a><div class="module-caption module-clock-label">PUNE NETWORK CLOCK</div><time id="module-clock"></time><p class="module-note">Estimates and simulation are labelled separately from authorized live data.</p></div></nav>
+<nav id="module-sidebar" aria-label="VaatSarthi features" hidden inert><div class="module-sidebar-inner"><div class="module-caption">VAATSARTHI · METRO HUB</div><a href="#home" data-module="home"><span class="module-icon" aria-hidden="true">⌂</span><span><strong>Home</strong><small>Overview</small></span></a><a href="#stations-board" data-module="stations-board"><span class="module-icon" aria-hidden="true">◎</span><span><strong>Stations</strong><small>Metro lines and GPS</small></span></a><a href="#journey" data-module="journey"><span class="module-icon" aria-hidden="true">↗</span><span><strong>Commute planner</strong><small>First and last mile</small></span></a><a href="#hub-route" data-module="hub-route"><span class="module-icon" aria-hidden="true">⇄</span><span><strong>Route copilot</strong><small>Intelligent journeys</small></span></a><a href="#hub-network" data-module="hub-network"><span class="module-icon" aria-hidden="true">▦</span><span><strong>Crowd intelligence</strong><small>Network and occupancy</small></span></a><a href="#feed-heading" data-module="feed-heading"><span class="module-icon" aria-hidden="true">▤</span><span><strong>Crowds &amp; feeders</strong><small>Bus connections</small></span></a><a href="#cost-heading" data-module="cost-heading"><span class="module-icon" aria-hidden="true">₹</span><span><strong>Cost comparison</strong><small>Travel savings</small></span></a><a href="#sign-assistant" data-module="sign-assistant"><span class="module-icon" aria-hidden="true">✧</span><span><strong>AI travel assistant</strong><small>Camera, voice and last mile</small></span></a><a href="#hub-safety" data-module="hub-safety"><span class="module-icon" aria-hidden="true">⊕</span><span><strong>Safety</strong><small>Incidents and accessibility</small></span></a><a href="#access-heading" data-module="access-heading"><span class="module-icon" aria-hidden="true">✓</span><span><strong>Station support</strong><small>Feedback and CSV</small></span></a><a href="#hub-community" data-module="hub-community"><span class="module-icon" aria-hidden="true">♧</span><span><strong>Community</strong><small>Lost &amp; found, buddies, builders</small></span></a><a href="#hub-tickets" data-module="hub-tickets"><span class="module-icon" aria-hidden="true">🎫</span><span><strong>Buy ticket</strong><small>Official QR tickets</small></span></a><a href="#hub-history" data-module="hub-history"><span class="module-icon" aria-hidden="true">↺</span><span><strong>My history</strong><small>Everything you did, on this phone</small></span></a><a href="/line-3d"><span class="module-icon" aria-hidden="true">◈</span><span><strong>Pink Line 3D</strong><small>Explore the elevated line</small></span></a><a href="#hub-guide" data-module="hub-guide"><span class="module-icon" aria-hidden="true">?</span><span><strong>Rider guide</strong><small>First-time travel</small></span></a><a href="#hub-data" data-module="hub-data"><span class="module-icon" aria-hidden="true">⚙</span><span><strong>Data &amp; simulator</strong><small>Connections and demo</small></span></a><div class="module-caption module-clock-label">PUNE NETWORK CLOCK</div><time id="module-clock"></time><p class="module-note">Estimates and simulation are labelled separately from authorized live data.</p></div></nav>
   <main id="assistant" tabindex="-1">
     <section class="intro metro-hero">
+      <canvas id="metro-motion" class="metro-motion" aria-hidden="true"></canvas>
+      <button type="button" class="metro-motion-toggle quiet" id="metro-motion-toggle" aria-label="Pause background animation" aria-pressed="false" hidden>
+        <span aria-hidden="true">Ⅱ</span>
+      </button>
       <div class="hero-copy">
         <p class="line-label" id="hero-line">Pune Metro · Pink Line</p>
         <h1><span data-m="hero1">Beyond stations.</span><br><em data-m="hero2">Towards destinations.</em></h1>
@@ -352,15 +390,15 @@ body.module-shell { --sidebar-width: 252px; }
       <aside aria-label="Metro line information" data-m-label="lineInfo">
         <section class="practice">
           <span class="practice-icon" data-icon="spark"></span>
-          <div><h2 data-t="practice">Try a practice sign</h2><p data-t="practiceSub">See how VaatSathi explains an exit board in your language.</p>
+          <div><h2 data-t="practice">Try a practice sign</h2><p data-t="practiceSub">See how VaatSarthi explains an exit board in your language.</p>
           <button id="example" type="button" class="quiet"><span data-t="example">Use sample sign</span><span data-icon="arrow"></span></button></div>
         </section>
       </aside>
     </div>
-    <details class="vision"><summary data-m="about">About VaatSathi</summary><p data-m="vision">VaatSathi helps Pune commuters put an entire journey together in one place. Its goals are to lower everyday travel costs, make public transport easier to use independently, and highlight recurring accessibility and connection gaps.</p></details>
+    <details class="vision"><summary data-m="about">About VaatSarthi</summary><p data-m="vision">VaatSarthi helps Pune commuters put an entire journey together in one place. Its goals are to lower everyday travel costs, make public transport easier to use independently, and highlight recurring accessibility and connection gaps.</p></details>
     <section class="v3" id="metro-hub" aria-labelledby="hub-title">
       <header class="mobility-heading">
-        <p class="v3-label">VAATSATHI 3.0</p>
+        <p class="v3-label">VAATSARTHI 3.0</p>
         <h2 id="hub-title">Metro Hub</h2>
         <p>Plan around your deadline, explore conditions and find help for every part of the journey.</p>
       </header>
@@ -409,8 +447,29 @@ body.module-shell { --sidebar-width: 252px; }
       </section>
 
       <section class="mobility-card" id="hub-network" aria-labelledby="hub-network-title">
-        <h3 id="hub-network-title">Network and crowd</h3>
+        <h3 id="hub-network-title">Crowd intelligence</h3>
         <p id="v3-network-state"></p>
+        <section class="v3-heatmap-panel" aria-labelledby="crowd-heatmap-title">
+          <h4 id="crowd-heatmap-title">Station crowd heatmap</h4>
+          <div class="v3-actions">
+            <label>Metro line<select id="v3-heat-line">
+              <option value="purple">Purple Line</option><option value="blue">Blue Line</option><option value="pink" selected>Pink Line</option>
+            </select></label>
+            <label>Time band<select id="v3-band">
+              <option value="0">Now</option><option value="15">In 15 minutes</option><option value="30">In 30 minutes</option><option value="60">In an hour</option>
+            </select></label>
+          </div>
+          <ul class="v3-heatmap-legend" aria-label="Crowd levels">
+            <li class="heat-light">Light</li>
+            <li class="heat-moderate">Moderate</li>
+            <li class="heat-packed">Packed</li>
+            <li class="heat-unknown">Unknown</li>
+          </ul>
+          <p id="v3-heat-note" class="v3-heat-note" role="status"></p>
+          <div class="v3-actions"><button type="button" id="v3-heat-toggle" data-v3-action="heatEstimate">Show typical-day estimate (simulated)</button></div>
+          <div id="v3-heatmap" class="v3-heatmap"></div>
+          <a href="#hub-data">Open the crowd simulator</a>
+        </section>
         <div id="v3-lines" class="v3-grid"></div>
         <div class="v3-network">
           <div id="v3-map" class="v3-map" aria-label="Station map. An accessible station selector follows."></div>
@@ -425,15 +484,6 @@ body.module-shell { --sidebar-width: 252px; }
             <label><input id="v3-share-report" type="checkbox"> Share this report when community sync is enabled</label>
           </div>
         </div>
-        <div class="v3-actions">
-          <label>Heatmap corridor<select id="v3-heat-line">
-            <option value="purple">Purple Line</option><option value="blue">Blue Line</option><option value="pink" selected>Pink Line</option>
-          </select></label>
-          <label>Time band<select id="v3-band">
-            <option value="0">Now</option><option value="15">In 15 minutes</option><option value="30">In 30 minutes</option><option value="60">In an hour</option>
-          </select></label>
-        </div>
-        <div id="v3-heatmap" class="v3-heatmap" aria-label="Station crowd heatmap"></div>
       </section>
 
       <section class="mobility-card" id="hub-safety" aria-labelledby="hub-safety-title">
@@ -539,7 +589,7 @@ body.module-shell { --sidebar-width: 252px; }
       <div id="v3-alert" class="v3-alert" role="status" hidden></div>
     </section>
   </main>
-  <footer><strong>VaatSathi</strong><span data-t="track">Civic and Community Tools</span><span data-t="team">Ved Khairnar (Lead) · Yugraj Mangate · Rajesh Kakade · Gaurav Ghanwat</span></footer>
+  <footer><strong>VaatSarthi</strong><span data-t="track">Civic and Community Tools</span><span data-t="team">Ved Khairnar (Lead) · Yugraj Mangate · Rajesh Kakade · Gaurav Ghanwat</span></footer>
 <script type="module">
 const sidebar=document.getElementById('module-sidebar'), toggle=document.getElementById('module-toggle'), main=document.getElementById('assistant');
 const journey=document.getElementById('journey'), hub=document.getElementById('metro-hub');
@@ -624,5 +674,6 @@ document.body.classList.add('module-shell');sidebar.hidden=false;toggle.hidden=f
   <p id="camera-status" role="status" style="margin:8px 16px;color:#a1a1b5;min-height:1.2em"></p>
   <div style="display:flex;gap:8px;padding:0 16px 16px"><button type="button" id="camera-flip" style="flex:1;min-height:52px;border-radius:12px;border:1px solid #2a2a3a;background:#14141f;color:inherit;font-weight:700" data-t="cameraFlip">Switch camera</button><button type="button" id="camera-shot" style="flex:2;min-height:52px;border-radius:12px;border:0;background:#ff7eb6;color:#0b0b12;font-weight:800;font-size:1.05rem" data-t="cameraShot">Capture</button></div>
 </dialog>
+<script>(()=>{const b=document.getElementById('theme-toggle');const root=document.documentElement;function render(){const light=root.dataset.theme==='light';b.textContent=light?'☾':'☀';b.setAttribute('aria-label',light?'Switch to dark mode':'Switch to light mode');b.title=b.getAttribute('aria-label');document.querySelector('meta[name="theme-color"]').content=light?'#f8f5f0':'#111121'}b.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('vaatsathi-theme',root.dataset.theme)}catch{}render()});render()})()</script>
 </body>
 </html>

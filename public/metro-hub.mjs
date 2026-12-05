@@ -240,6 +240,14 @@ function renderNetwork() {
     return cell;
   }));
   if (focusedStation) [...heatmap.children].find(cell => cell.dataset.station === focusedStation)?.focus({ preventScroll: true });
+  const known = lines[line].stations.filter(([stationId]) => readCrowd(stationId, lead).score != null).length;
+  const heatNote = element('heat-note');
+  if (heatNote) heatNote.textContent = demo.enabled
+    ? 'Simulated estimate from a typical weekday pattern (peaks around 08:45 and 18:00). Not live data.'
+    : known ? known + ' station(s) coloured from rider reports in the last 45 minutes. No operator crowd feed is connected.'
+      : 'No live crowd data yet: no operator feed is connected and no rider has reported crowding in the last 45 minutes. Report the crowd where you are, or preview a simulated estimate.';
+  const heatButton = element('heat-toggle');
+  if (heatButton) heatButton.textContent = demo.enabled ? 'Show live data only' : 'Show typical-day estimate (simulated)';
   const hazards = civicRows().filter(row => row.kind === 'hazard' && row.station === station && row.status !== 'resolved');
   element('hazards').textContent = hazards.length ? name(station) + ' · ' + hazards.length + ' ' +
     (demo.enabled ? 'simulated' : 'unverified') + ' street hazard report(s). Check conditions in person.' : 'No hazard report shown for the selected station.';
@@ -571,6 +579,14 @@ const actions = {
   },
   logout() { admin = { key: '', records: [] }; renderCommunity(); },
   refresh() { return refresh(true); },
+  // 5 Dec: heatmap was all "Unknown" without a live feed or rider reports. Let riders preview the
+  // typical-day pattern from the existing simulator (always labelled "Simulated"), and switch back.
+  heatEstimate() {
+    if (demo.enabled) { demo.enabled = false; render(); notice('Showing live crowd data only (operator feed and rider reports).'); return; }
+    setDemo();
+    render();
+    notice('Showing a simulated typical-day crowd estimate. It is not live data.');
+  },
   peak() {
     setDemo();
     demo.time = 8 * 60 + 30;

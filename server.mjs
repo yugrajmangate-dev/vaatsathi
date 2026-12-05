@@ -28,7 +28,13 @@ const staticFiles = {
   '/strings.js': ['strings.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
   '/practice-sign.png': ['practice-sign.png', 'image/png'],
+  '/vaatsarthi-wordmark-dark.webp': ['vaatsarthi-wordmark-dark.webp', 'image/webp'],
+  '/vaatsarthi-wordmark-light.webp': ['vaatsarthi-wordmark-light.webp', 'image/webp'],
+  '/favicon.ico': ['favicon.ico', 'image/x-icon'],
   '/favicon.png': ['favicon.png', 'image/png'],
+  '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'],
+  '/icon-192.png': ['icon-192.png', 'image/png'],
+  '/icon-512.png': ['icon-512.png', 'image/png'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
   // Pink Line 3D (added 5 Dec): standalone page, three.js vendored (MIT, see public/vendor/THREE-LICENSE.txt)
   '/locate.mjs': ['locate.mjs', 'text/javascript; charset=utf-8'],
