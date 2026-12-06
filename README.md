@@ -20,10 +20,9 @@ Every link we created or used during the hackathon (5–6 Dec 2026).
 | Pune Metro 3D, all three lines (inside the app) | https://vaatsathi-x007.vercel.app/line-3d | Live |
 | Health check (shows platform + deployed commit) | https://vaatsathi-x007.vercel.app/api/health | Live |
 | **Pink Line 3D showcase** (standalone React + three.js section) | https://pune-metro-pink-line.vercel.app | Live |
-| Event-day deployment (Google Cloud Run, `asia-south1`) | https://vaatsathi-785491220359.asia-south1.run.app | Paused: the GDG credit ended 5 Dec 23:47 |
+| Event-day deployment (Google Cloud Run, `asia-south1`) | https://vaatsathi-785491220359.asia-south1.run.app (also https://vaatsathi-5yhongdtbq-el.a.run.app) | Paused: the GDG credit ended 5 Dec 23:47 |
 | Required pre-event Cloud Run test deployment (AI Studio teaser) | https://vaatsathi-77383900431.asia-south1.run.app | Live |
 | Same teaser on its AI Studio domain | https://vaatsathi.ai.studio | Live |
-| Per-deployment Vercel preview (team only) | https://vaatsathi-x007-gw1upub0h-yugrajs-projects-c2d0c440.vercel.app | Vercel login required |
 
 App API routes, all on the live host: `/api/assist` (sign, voice and text questions), `/api/speech` (spoken answers), `/api/chat` (chat assistant), `/api/journey`, `/api/mobility`, `/api/route-explanation`, `/api/network`, `/api/community`, `/api/status`, `/api/health`.
 
@@ -61,7 +60,7 @@ App API routes, all on the live host: `/api/assist` (sign, voice and text questi
 
 | What | URL |
 |---|---|
-| Routes API (last-mile routes, server side) | https://routes.googleapis.com/directions/v2:computeRoutes |
+| Routes API (optional last-mile estimates, server side; not configured: needs `GOOGLE_ROUTES_API_KEY`) | https://routes.googleapis.com/directions/v2:computeRoutes |
 | Directions links (walk / transit / auto) | `https://www.google.com/maps/dir/?api=1&origin=…&destination=…&travelmode=…` |
 | Place search links | `https://www.google.com/maps/search/?api=1&query=…` |
 | Embedded station map | `https://maps.google.com/maps?q=…&output=embed` |
@@ -110,6 +109,10 @@ App API routes, all on the live host: `/api/assist` (sign, voice and text questi
 | Pink Line (Pune Metro) on Wikidata (CC0) | https://www.wikidata.org/wiki/Q59155700 |
 | Pink Line (Pune Metro) on Wikipedia (CC BY-SA 4.0) | https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro) |
 | OpenStreetMap copyright (station locations) | https://www.openstreetmap.org/copyright |
+| How the three lines connect (used for the 3D map): Pune Metro overview | https://en.wikipedia.org/wiki/Pune_Metro |
+| Civil Court / District Court interchange (Line 1 underground, Line 2 elevated) | https://en.wikipedia.org/wiki/Civil_Court_metro_station |
+| Aqua / Blue Line (Line 2), fully elevated | https://en.wikipedia.org/wiki/Aqua_Line_(Pune_Metro) |
+| Purple Line runs fully to Swargate (underground section) | https://www.constructionworld.in/transport-infrastructure/metro-rail-and-railways-infrastructure/pune-metro---s-purple-line-now-runs-fully-to-swargate/76354 |
 
 <details>
 <summary>All 23 Pink Line stations on Wikidata</summary>
