@@ -18,9 +18,9 @@ import { isBoardable, lineName, lines as NET, stationName } from '/network.mjs';
 import { stationCoordinates } from '/station-data.mjs';
 
 const T = {
-  en: { goto: 'Go to station', tour: 'Tour this line', stopTour: 'Stop tour', network: 'Purple & Blue lines meet the Pink Line at District Court', ride: 'Ride the train', overview: 'Whole network', sub: '3D', hint: 'Tap a station · drag to rotate · pinch to zoom', ask: 'Ask VaatSathi here', plan: 'Plan a trip', closed: 'Not open yet', back: '← VaatSathi', elevated: 'Elevated', underground: 'Underground', interchange: 'Interchange', towards: 'Towards', pink: 'Pink Line' },
-  mr: { goto: 'स्टेशनवर जा', tour: 'या लाईनची सफर', stopTour: 'सफर थांबवा', network: 'जांभळी व निळी लाईन जिल्हा न्यायालय येथे पिंक लाईनला मिळतात', ride: 'गाडीतून प्रवास', overview: 'संपूर्ण नेटवर्क', sub: '3D नकाशा', hint: 'स्टेशनवर टॅप करा · फिरवण्यासाठी ओढा · झूम करा', ask: 'इथे वाटसाथीला विचारा', plan: 'प्रवास ठरवा', closed: 'अजून सुरू नाही', back: '← वाटसाथी', elevated: 'उन्नत', underground: 'भूमिगत', interchange: 'बदल स्थानक', towards: 'कडे', pink: 'पिंक लाईन' },
-  hi: { goto: 'स्टेशन पर जाएँ', tour: 'इस लाइन की सैर', stopTour: 'सैर रोकें', network: 'पर्पल और ब्लू लाइन ज़िला न्यायालय पर पिंक लाइन से मिलती हैं', ride: 'ट्रेन में सफ़र', overview: 'पूरा नेटवर्क', sub: '3D नक्शा', hint: 'स्टेशन पर टैप करें · घुमाने के लिए खींचें · ज़ूम करें', ask: 'यहाँ वाटसाथी से पूछें', plan: 'यात्रा तय करें', closed: 'अभी शुरू नहीं', back: '← वाटसाथी', elevated: 'एलिवेटेड', underground: 'भूमिगत', interchange: 'इंटरचेंज', towards: 'की ओर', pink: 'पिंक लाइन' }
+  en: { goto: 'Go to station', tour: 'Tour this line', stopTour: 'Stop tour', stopRide: 'Stop ride', close: 'Close', network: 'Purple & Blue lines meet the Pink Line at District Court', ride: 'Ride the train', overview: 'Whole network', sub: '3D', hint: 'Tap a station · drag to rotate · pinch to zoom', ask: 'Ask VaatSathi here', plan: 'Plan a trip', closed: 'Not open yet', back: '← VaatSathi', elevated: 'Elevated', underground: 'Underground', interchange: 'Interchange', towards: 'Towards', pink: 'Pink Line' },
+  mr: { goto: 'स्टेशनवर जा', tour: 'या लाईनची सफर', stopTour: 'सफर थांबवा', stopRide: 'प्रवास थांबवा', close: 'बंद करा', network: 'जांभळी व निळी लाईन जिल्हा न्यायालय येथे पिंक लाईनला मिळतात', ride: 'गाडीतून प्रवास', overview: 'संपूर्ण नेटवर्क', sub: '3D नकाशा', hint: 'स्टेशनवर टॅप करा · फिरवण्यासाठी ओढा · झूम करा', ask: 'इथे वाटसाथीला विचारा', plan: 'प्रवास ठरवा', closed: 'अजून सुरू नाही', back: '← वाटसाथी', elevated: 'उन्नत', underground: 'भूमिगत', interchange: 'बदल स्थानक', towards: 'कडे', pink: 'पिंक लाईन' },
+  hi: { goto: 'स्टेशन पर जाएँ', tour: 'इस लाइन की सैर', stopTour: 'सैर रोकें', stopRide: 'सफ़र रोकें', close: 'बंद करें', network: 'पर्पल और ब्लू लाइन ज़िला न्यायालय पर पिंक लाइन से मिलती हैं', ride: 'ट्रेन में सफ़र', overview: 'पूरा नेटवर्क', sub: '3D नक्शा', hint: 'स्टेशन पर टैप करें · घुमाने के लिए खींचें · ज़ूम करें', ask: 'यहाँ वाटसाथी से पूछें', plan: 'यात्रा तय करें', closed: 'अभी शुरू नहीं', back: '← वाटसाथी', elevated: 'एलिवेटेड', underground: 'भूमिगत', interchange: 'इंटरचेंज', towards: 'की ओर', pink: 'पिंक लाइन' }
 };
 let lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('vaatsathi-language') || 'mr';
 if (!T[lang]) lang = 'mr';
@@ -352,6 +352,15 @@ let intro = reduced ? 1 : 0; // 0 → 1 cinematic fly-in
 const card = document.getElementById('card');
 const pick = document.getElementById('goto');
 
+// Tour / Ride buttons show their current state (Stop … while running) for touch users who can't hover
+function syncButtons() {
+  const t = document.getElementById('btn-tour'), r = document.getElementById('btn-ride');
+  t.textContent = tour ? L('stopTour') : L('tour');
+  r.textContent = ride ? L('stopRide') : L('ride');
+  t.setAttribute('aria-pressed', String(tour));
+  r.setAttribute('aria-pressed', String(ride));
+}
+function closeCard() { card.classList.remove('open'); }
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
@@ -360,9 +369,9 @@ function applyLang() {
   document.getElementById('back').textContent = L('back');
   document.getElementById('card-ask').textContent = L('ask');
   document.getElementById('card-plan').textContent = L('plan');
-  document.getElementById('btn-ride').textContent = L('ride');
+  syncButtons();
+  document.getElementById('card-close').setAttribute('aria-label', L('close'));
   document.getElementById('btn-overview').textContent = L('overview');
-  document.getElementById('btn-tour').textContent = tour ? L('stopTour') : L('tour');
   document.getElementById('goto-label').textContent = L('goto');
   document.getElementById('network-note').textContent = L('network');
   pick.replaceChildren(new Option('—', ''), ...LINES.map(line => {
@@ -416,6 +425,7 @@ function setFocus(index, quiet = false) {
   stripDots.forEach((dot, k) => dot.classList.toggle('on', stripNodes[k] === n));
   controls.autoRotate = false;
   ride = false;
+  syncButtons();
   nodes.forEach(m => {
     const on = m === n;
     m.edgeMat.color.copy(on ? CYAN : m.base);
@@ -435,13 +445,25 @@ const strip = document.getElementById('strip-dots');
 const stripTrain = document.getElementById('strip-train');
 const stripBox = document.querySelector('.strip');
 let stripDots = [];
+let stripPos = []; // where each dot sits on the strip (0–1)
+// the strip train follows the real train: map its position along the line onto the (maybe evenly spaced) dots
+function stripAt(u) {
+  const us = stripNodes.map(n => n.s.u);
+  if (u <= us[0]) return stripPos[0];
+  for (let k = 1; k < us.length; k++) {
+    if (u <= us[k]) return stripPos[k - 1] + (stripPos[k] - stripPos[k - 1]) * ((u - us[k - 1]) / ((us[k] - us[k - 1]) || 1));
+  }
+  return stripPos.at(-1);
+}
 function buildStrip() {
   stripNodes = nodes.filter(n => n.line === stripLine);
+  const even = (stripBox.clientWidth || innerWidth) / stripNodes.length < 24;
+  stripPos = stripNodes.map((n, k) => (even ? k / Math.max(1, stripNodes.length - 1) : n.s.u));
   stripDots = stripNodes.map((n, k) => {
     const dot = document.createElement('button');
     dot.type = 'button';
     dot.className = 'strip-dot' + (n.s.open ? '' : ' closed') + (k === 0 || k === stripNodes.length - 1 ? ' end' : '') + (n.s.under ? ' under' : '');
-    dot.style.left = (n.s.u * 100).toFixed(2) + '%';
+    dot.style.left = (stripPos[k] * 100).toFixed(2) + '%';
     dot.classList.toggle('on', nodes[focus] === n);
     dot.addEventListener('click', () => setFocus(n.index));
     return dot;
@@ -479,13 +501,13 @@ function stopTour() {
   if (!tour) return;
   tour = false;
   clearInterval(tourTimer);
-  document.getElementById('btn-tour').textContent = L('tour');
+  syncButtons();
 }
 document.getElementById('btn-tour').addEventListener('click', () => {
   if (tour) return stopTour();
   tour = true;
   ride = false;
-  document.getElementById('btn-tour').textContent = L('stopTour');
+  syncButtons();
   const open = stripNodes.filter(n => n.s.open).map(n => n.index);
   let step = Math.max(0, open.indexOf(focus) + 1);
   const go = () => { setFocus(open[step % open.length], true); step++; };
@@ -521,7 +543,22 @@ applyLang();
 
 // overview framing: the whole network
 const OVER_TARGET = new THREE.Vector3(NET_CENTER.x, 0, NET_CENTER.z);
-const OVER_CAM = new THREE.Vector3(NET_CENTER.x - NET_SIZE.x * 0.28, Math.max(NET_SIZE.x, NET_SIZE.z) * 0.62, NET_CENTER.z + Math.max(NET_SIZE.x, NET_SIZE.z) * 0.62);
+const OVER_CAM = new THREE.Vector3();
+// Landscape: the original three-quarter view. Portrait (phones): look from the east so the long west–east
+// network runs top to bottom, and back off until it fits the narrow width.
+function fitOverview() {
+  const a = innerWidth / innerHeight, M = Math.max(NET_SIZE.x, NET_SIZE.z);
+  if (a >= 0.9) OVER_CAM.set(NET_CENTER.x - NET_SIZE.x * 0.28, M * 0.62, NET_CENTER.z + M * 0.62);
+  else {
+    const half = THREE.MathUtils.degToRad(camera.fov / 2), hHalf = Math.atan(Math.tan(half) * a);
+    const d = Math.max((NET_SIZE.z / 2 + 1) / Math.tan(hHalf), (NET_SIZE.x * 0.42 + 1) / Math.tan(half));
+    const dir = new THREE.Vector3(0.55, 0.82, 0.16).normalize();
+    OVER_CAM.copy(dir.multiplyScalar(d)).add(OVER_TARGET);
+  }
+  controls.maxDistance = Math.max(42, OVER_CAM.distanceTo(OVER_TARGET) * 1.25);
+}
+fitOverview();
+addEventListener('resize', () => { fitOverview(); buildStrip(); });
 camera.position.copy(OVER_CAM);
 controls.target.copy(OVER_TARGET);
 const START = pink.points[0];
@@ -544,7 +581,7 @@ renderer.setAnimationLoop(() => {
       car.rotation.set(0, Math.atan2(tan.x * dir, tan.z * dir), 0);
     });
     if (line === stripLine) {
-      stripTrain.style.left = (head * 100).toFixed(2) + '%';
+      stripTrain.style.left = (stripAt(head) * 100).toFixed(2) + '%';
       stripTrain.classList.toggle('back', dir < 0);
     }
   }
@@ -584,6 +621,9 @@ renderer.setAnimationLoop(() => {
     camera.position.lerp(f.s.under ? v.set(p.x - 1.2, 3.1, p.z + 2.4) : v.set(p.x - 1.6, 2.4, p.z + 3.4), k * 0.6);
   }
   controls.update();
+  const camDist = camera.position.distanceTo(controls.target);
+  scene.fog.near = Math.max(12, camDist * 0.6);
+  scene.fog.far = Math.max(46, camDist * 2.4);
   composer.render();
   // DOM labels: overview → every 4th Pink stop, line termini and the interchange; focus → that stop and neighbours
   nodes.forEach(n => {
@@ -612,7 +652,8 @@ document.getElementById('btn-ride').addEventListener('click', () => {
   stopTour();
   ride = !ride;
   focus = -1;
-  card.classList.remove('open');
+  closeCard();
+  syncButtons();
   controls.autoRotate = false;
   intro = 1;
   logActivity('line3d', ride ? 'Rode the train in 3D' : 'Stopped riding');
@@ -622,6 +663,16 @@ document.getElementById('btn-overview').addEventListener('click', () => {
   ride = false;
   focus = -1;
   intro = reduced ? 1 : 0;
-  card.classList.remove('open');
+  closeCard();
+  syncButtons();
   controls.autoRotate = !reduced;
+});
+
+document.getElementById('card-close').addEventListener('click', () => {
+  stopTour();
+  closeCard();
+  focus = -1;
+  pick.value = '';
+  stripDots.forEach(dot => dot.classList.remove('on'));
+  nodes.forEach(m => { m.edgeMat.color.copy(m.base); m.beamMat.color.copy(m.base); m.beamMat.opacity = m.s.open ? 0.28 : 0.08; });
 });

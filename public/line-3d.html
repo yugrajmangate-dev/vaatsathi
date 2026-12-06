@@ -77,12 +77,39 @@
     .card-next { font-size: .82rem !important; color: var(--ink) !important; margin-top: .45rem !important; white-space: pre-wrap; }
     #card { z-index: 4; }
     .hint { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 6.2rem); }
+    .card-close { position: absolute; top: .5rem; right: .5rem; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: #14141f; color: var(--ink); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+    #card h2, #card .meta { padding-right: 2.4rem; }
+    .modes button[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); }
+    /* phones: controls become a compact bar under the header, the strip spans the width,
+       the station card replaces the strip while open, and the chat button sits above the strip */
     @media (max-width: 640px) {
-      .modes { top: 4.2rem; right: .6rem; }
-      .modes button, .goto select { min-height: 40px; font-size: .82rem; }
-      .goto select { max-width: 11rem; }
-      .strip { right: 5.6rem; left: .6rem; }
+      header { gap: .45rem; padding: max(.5rem, env(safe-area-inset-top)) .6rem .4rem; }
+      header a.back { padding: .35rem .6rem; min-height: 40px; font-size: .85rem; }
+      header h1 { font-size: .85rem; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .langs button { padding: .35rem .5rem; min-height: 40px; font-size: .82rem; }
+      .modes { top: calc(max(.5rem, env(safe-area-inset-top)) + 3rem); left: .6rem; right: .6rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+      .goto { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: .5rem; }
+      .goto span { white-space: nowrap; }
+      .goto select { flex: 1; min-width: 0; max-width: none; min-height: 40px; font-size: .85rem; }
+      .modes button { min-height: 40px; padding: .2rem .35rem; font-size: .78rem; line-height: 1.15; }
+      .strip { left: .6rem; right: .6rem; bottom: max(.6rem, env(safe-area-inset-bottom)); padding: .5rem .7rem .4rem; }
+      .strip-head .network-note { display: none; }
+      .strip-head { justify-content: center; margin-bottom: .35rem; }
+      .strip-tabs { width: 100%; }
+      .strip-tabs button { flex: 1; min-height: 36px; }
+      .strip-dot { width: 12px; height: 12px; margin-left: -6px; top: 5px; border-width: 2px; }
+      .strip-dot.end { width: 16px; height: 16px; margin-left: -8px; top: 3px; }
       .hint { display: none; }
+      .label { font-size: .7rem; padding: .15rem .4rem; }
+      #card { left: .6rem; right: .6rem; bottom: max(.6rem, env(safe-area-inset-bottom)); padding: .8rem; }
+      #card h2 { font-size: 1.2rem; }
+      #card p { font-size: .78rem; }
+      #card-alt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .card-next { font-size: .76rem !important; }
+      #card a { min-height: 42px; font-size: .85rem; padding: 0 .6rem; }
+      body:has(#card.open) .strip { opacity: 0; pointer-events: none; }
+      .vs-chat-fab { bottom: calc(max(.6rem, env(safe-area-inset-bottom)) + 6.4rem) !important; width: 54px !important; height: 54px !important; }
+      body:has(#card.open) .vs-chat-fab { display: none !important; }
     }
     #fallback { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 2rem; }
     :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
@@ -112,6 +139,7 @@
   </div>
   <p class="hint" id="hint">Tap a station · drag to rotate · pinch to zoom</p>
   <section id="card" aria-live="polite">
+    <button type="button" id="card-close" class="card-close" aria-label="Close">×</button>
     <div class="meta" id="card-meta"></div>
     <h2 id="card-name"></h2>
     <p id="card-alt"></p>

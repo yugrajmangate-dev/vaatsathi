@@ -5,13 +5,54 @@
   "buildCommand": "",
   "outputDirectory": "public",
   "functions": {
-    "api/server.mjs": { "maxDuration": 120 }
+    "api/server.mjs": {
+      "maxDuration": 120
+    }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/server" },
-    { "source": "/line-3d", "destination": "/line-3d.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/line-3d",
+      "destination": "/line-3d.html"
+    }
   ],
   "headers": [
-    { "source": "/metro-offline.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'self'"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=()"
+        }
+      ]
+    },
+    {
+      "source": "/metro-offline.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    }
   ]
 }

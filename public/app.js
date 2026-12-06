@@ -149,7 +149,9 @@ async function preparePhoto(file) {
     context.fillStyle = '#fff';
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const data = canvas.toDataURL('image/jpeg', .84).split(',')[1];
+    let data = canvas.toDataURL('image/jpeg', .84).split(',')[1];
+    // Vercel rejects request bodies over 4.5 MB; re-encode the rare very detailed photo smaller
+    if (data.length > 2.8e6) data = canvas.toDataURL('image/jpeg', .6).split(',')[1];
     return { data, mimeType: 'image/jpeg' };
   } finally {
     bitmap.close();

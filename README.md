@@ -98,8 +98,8 @@ App API routes, all on the live host: `/api/assist` (sign, voice and text questi
 | What | URL |
 |---|---|
 | WhatsApp QR ticket booking (+91 94201 01990) | https://wa.me/919420101990 |
-| Pune Metro app (Google Play search) | https://play.google.com/store/search?q=Pune%20Metro&c=apps |
-| Pune Metro app (App Store search) | https://apps.apple.com/in/search?term=Pune%20Metro (returns 404 as of 6 Dec 2026; needs a direct app link) |
+| Pune Metro official app (Google Play, Maha Metro) | https://play.google.com/store/apps/details?id=org.mahametro.punemobileapp |
+| Pune Metro official app (App Store, Maha Metro) | https://apps.apple.com/in/app/pune-metro-official-app/id1571012648 |
 | PMPML live buses (Chartr app) | https://play.google.com/store/apps/details?id=in.chartr.pmpml |
 
 ### Open data

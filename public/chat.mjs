@@ -71,7 +71,7 @@ function bubble(who, text, extra) {
 }
 function speak(text) {
   // Prefer Gemini's voice; fall back to the device voice.
-  fetch('/api/speech', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) })
+  fetch('/api/speech', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(25000) })
     .then(r => (r.ok ? r.blob() : Promise.reject()))
     .then(blob => { const a = new Audio(URL.createObjectURL(blob)); return a.play(); })
     .catch(() => {
@@ -118,7 +118,8 @@ async function ask(question) {
   try {
     const r = await fetch('/api/chat', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ locale: lang(), station: ctx.id || undefined, line: ctx.line || undefined, history: history.slice(-6), question })
+      body: JSON.stringify({ locale: lang(), station: ctx.id || undefined, line: ctx.line || undefined, history: history.slice(-6), question }),
+      signal: AbortSignal.timeout(115000) // the server's Gemini retry budget is ~105 s
     });
     const data = await r.json().catch(() => ({}));
     if (!r.ok || !data.reply) throw new Error(data.error || 'upstream');

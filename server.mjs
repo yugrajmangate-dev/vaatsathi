@@ -467,8 +467,12 @@ async function speech({ text }) {
 
 function throttle(req) {
   const now = Date.now();
-  // Behind Cloud Run every request comes from Google's front end; the client is the first X-Forwarded-For entry.
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress;
+  // The rate-limit key must be the address the platform saw, not one the caller can type:
+  // Vercel sets x-vercel-forwarded-for / x-real-ip itself; Google's front end (Cloud Run) APPENDS the real
+  // client to X-Forwarded-For, so its first entry can be forged and the last one is trustworthy.
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',').map(part => part.trim()).filter(Boolean);
+  const ip = (process.env.VERCEL && (String(req.headers['x-vercel-forwarded-for'] || '').split(',')[0].trim() || req.headers['x-real-ip'])) ||
+    (process.env.K_SERVICE && forwarded.at(-1)) || req.socket.remoteAddress; // no proxy (local): trust no header
   // Cloud Run can proxy many riders over one peer address, so also bound overall in-flight calls.
   for (const [address, session] of sessions) if (now >= session.until) sessions.delete(address);
   const session = sessions.get(ip) || { count: 0, until: now + 60000 };
@@ -521,6 +525,9 @@ let inFlight = 0;
 export const handler = async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN'); // no clickjacking of the camera / location prompts
+  res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(self), payment=(), usb=()');
   const { pathname: path, searchParams } = new URL(req.url, 'http://localhost');
   try {
     if (req.method === 'GET' && path === '/api/network') return reply(res, await getNetwork());
