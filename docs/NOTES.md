@@ -77,3 +77,11 @@ These applied to the removed Next.js scaffold and are kept for the record:
 - **Secrets:** `.env*` is gitignored. `scripts/secret-scan.sh` + `.githooks/pre-push` block pushes containing Google/GitHub/Anthropic keys, PEM keys, service-account JSON or tracked `.env` files. Tested: clean history passes, a planted key-shaped string and a tracked `.env` file both fail. Enable per clone: `git config core.hooksPath .githooks`.
 - **Git identity** for this repo is set locally to the GitHub noreply address (`195638141+yugrajmangate-dev@users.noreply.github.com`), matching earlier public repos, so no personal email appears in public history.
 - **No copied third-party app code.** Reference material from other repos is used only as facts and ideas, re-verified against the original public sources, with attribution for open data.
+
+## 7 Dec: audit decisions
+- **Client IP for rate limiting:**
+  - On Vercel use `x-vercel-forwarded-for` / `x-real-ip`; Vercel sets these and drops client-supplied values.
+  - On Cloud Run (`K_SERVICE` set) use the **last** `X-Forwarded-For` entry; Google's front end appends the real client, so the first entry is forgeable.
+  - Locally, trust no header.
+- **Security headers:** static files on Vercel never reach `server.mjs`, so the headers live in both the handler and `vercel.json`. No full CSP: Maps embeds, injected chat styles and inline styles would need a long allowlist, so only `frame-ancestors 'self'` is set.
+- **Portrait 3D:** the overview camera looks from the east so the west–east network runs top to bottom. Fog near/far scales with camera distance so the far view isn't swallowed by fog.
