@@ -20,7 +20,7 @@ Every link we created or used during the hackathon (5–6 Dec 2026).
 | Pune Metro 3D, all three lines (inside the app) | https://vaatsathi-x007.vercel.app/line-3d | Live |
 | Health check (shows platform + deployed commit) | https://vaatsathi-x007.vercel.app/api/health | Live |
 | **Pink Line 3D showcase** (standalone React + three.js section) | https://pune-metro-pink-line.vercel.app | Live |
-| Event-day deployment (Google Cloud Run, `asia-south1`) | https://vaatsathi-785491220359.asia-south1.run.app (also https://vaatsathi-5yhongdtbq-el.a.run.app) | Paused: the GDG credit ended 5 Dec 23:47 |
+| Event-day deployment (Google Cloud Run, `asia-south1`) | https://vaatsathi-785491220359.asia-south1.run.app (also https://vaatsathi-5yhongdtbq-el.a.run.app) | **Offline** (shows "Server Error"): Google turned billing off when the GDG credit ended 5 Dec 23:47. Use the Vercel link above. |
 | Required pre-event Cloud Run test deployment (AI Studio teaser) | https://vaatsathi-77383900431.asia-south1.run.app | Live |
 | Same teaser on its AI Studio domain | https://vaatsathi.ai.studio | Live |
 
