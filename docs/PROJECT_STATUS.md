@@ -62,3 +62,8 @@ _Last updated: Sun 6 Dec 2026._
   - The station picker uses 16 px text, so iPhones no longer zoom the page.
   - Buttons tap instantly (`touch-action: manipulation`).
   - Phones render lighter: pixel ratio 1.25, glow at half resolution, glow off if still slow.
+- **Ride on phones (7 Dec):** in portrait the chase camera looked down through the nearest solid station roof, so the train was hidden. Now, while riding on a portrait screen only:
+  - the camera uses a wider lens (62° instead of 42°);
+  - station roofs within reach of the train fade to glass;
+  - only labels near the train show.
+  Desktop riding is unchanged. Checked at 360×640 (Pink and Purple) and 1150×700.

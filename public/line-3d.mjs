@@ -69,6 +69,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#07070d');
 scene.fog = new THREE.Fog('#07070d', 12, 46);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 160);
+const BASE_FOV = camera.fov;
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.85, 0.5, 0.62);
@@ -243,11 +244,13 @@ for (const line of LINES) {
     g.position.set(line.points[i].x, s.y, line.points[i].z);
     g.rotation.y = Math.atan2(t.x, t.z);
     const col = s.open ? line.color : GREY;
-    const edgeMat = new THREE.MeshBasicMaterial({ color: col });
+    const edgeMat = new THREE.MeshBasicMaterial({ color: col, transparent: true });
+    let canopy = null;
     if (!s.under) {
       const platform = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.04, 0.5), new THREE.MeshStandardMaterial({ color: s.open ? '#a5a5b3' : '#4a4a56', roughness: 0.7 }));
       platform.position.y = 0.03;
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.02, 0.52), new THREE.MeshStandardMaterial({ color: '#d8d8e2', roughness: 0.5 }));
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.02, 0.52), new THREE.MeshStandardMaterial({ color: '#d8d8e2', roughness: 0.5, transparent: true }));
+      canopy = [roof.material, edgeMat];
       roof.position.y = 0.2;
       const edge = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.012, 0.53), edgeMat);
       edge.position.y = 0.18;
@@ -276,7 +279,7 @@ for (const line of LINES) {
     label.className = 'label' + (s.open ? '' : ' closed');
     label.style.setProperty('--line', LINE_COLOR[line.key]);
     labelsHost.appendChild(label);
-    const node = { line, s, i, g, edgeMat, beamMat, beam, hit, label, index: nodes.length, base: col.clone() };
+    const node = { line, s, i, g, edgeMat, beamMat, beam, hit, label, canopy, index: nodes.length, base: col.clone() };
     hit.userData.node = node.index;
     nodes.push(node);
   });
@@ -565,7 +568,7 @@ function fitOverview() {
   const a = innerWidth / innerHeight, M = Math.max(NET_SIZE.x, NET_SIZE.z);
   if (a >= 0.9) OVER_CAM.set(NET_CENTER.x - NET_SIZE.x * 0.28, M * 0.62, NET_CENTER.z + M * 0.62);
   else {
-    const half = THREE.MathUtils.degToRad(camera.fov / 2), hHalf = Math.atan(Math.tan(half) * a);
+    const half = THREE.MathUtils.degToRad(BASE_FOV / 2), hHalf = Math.atan(Math.tan(half) * a);
     const d = Math.max((NET_SIZE.z / 2 + 1) / Math.tan(hHalf), (NET_SIZE.x * 0.42 + 1) / Math.tan(half));
     const dir = new THREE.Vector3(0.55, 0.82, 0.16).normalize();
     OVER_CAM.copy(dir.multiplyScalar(d)).add(OVER_TARGET);
@@ -622,6 +625,19 @@ renderer.setAnimationLoop(() => {
   const f = nodes[focus];
   nodes.forEach(n => { n.beam.visible = !ride && (!f || n === f || n.line !== f.line || Math.abs(n.i - f.i) > 1); });
   // ride the Pink Line train: chase camera behind the first car
+  const phoneRide = ride && camera.aspect < 0.9; // portrait phones only; desktop riding is unchanged
+  const wantFov = phoneRide ? 62 : BASE_FOV; // wider lens so the train and track ahead fit the narrow screen
+  if (camera.fov !== wantFov) { camera.fov = wantFov; camera.updateProjectionMatrix(); }
+  const rideAt = phoneRide ? stripLine.train[0].position : null;
+  for (const n of nodes) {
+    if (!n.canopy) continue;
+    const want = rideAt && n.g.position.distanceTo(rideAt) < 1.7 ? 0.12 : 1; // canopies near the ridden train: glass
+    const now = n.canopy[0].opacity;
+    if (now !== want) {
+      const next = Math.abs(want - now) < 0.02 ? want : now + (want - now) * Math.min(1, dt * 8);
+      n.canopy.forEach(m => { m.opacity = next; m.depthWrite = next > 0.9; });
+    }
+  }
   if (ride) {
     const head = stripLine.train[0];
     const back = new THREE.Vector3(0.1, 0.5, -1.05).applyEuler(head.rotation).add(head.position); // above station roofs
@@ -653,7 +669,8 @@ renderer.setAnimationLoop(() => {
   // DOM labels: overview → every 4th Pink stop, line termini and the interchange; focus → that stop and neighbours
   nodes.forEach(n => {
     const ends = n.i === 0 || n.i === n.line.stations.length - 1;
-    const show = f ? (n === f || (n.line === f.line && Math.abs(n.i - f.i) <= 1))
+    const show = rideAt ? n.g.position.distanceTo(rideAt) < 3.2 // phone ride: only stations close to the train
+      : f ? (n === f || (n.line === f.line && Math.abs(n.i - f.i) <= 1))
       : n.i % 4 === 0 || (ends && !(n.interchange && n.line !== pink)) || (n.interchange && n.line === pink);
     v.set(n.g.position.x, (n.s.under ? 0 : n.g.position.y) + 0.45, n.g.position.z).project(camera);
     const visible = show && v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
