@@ -61,7 +61,8 @@ const towards = place => (lang === 'mr' ? `${place}कडे` : lang === 'hi' ? 
 
 // --- renderer, scene, camera ----------------------------------------------------------------------
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+const phone = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 700;
+renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.25 : 1.5)); // phones: lighter, so taps stay responsive
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 const scene = new THREE.Scene();
@@ -349,6 +350,9 @@ let tour = false;
 let tourTimer = null;
 let ride = false;
 let intro = reduced ? 1 : 0; // 0 → 1 cinematic fly-in
+let flying = false; // flying to the focused station; stops on arrival or when the rider drags/pinches
+let glide = 1; // 0 → 1 glide back to the whole-network view
+const glideFrom = { cam: new THREE.Vector3(), target: new THREE.Vector3() };
 const card = document.getElementById('card');
 const pick = document.getElementById('goto');
 
@@ -361,6 +365,14 @@ function syncButtons() {
   r.setAttribute('aria-pressed', String(ride));
 }
 function closeCard() { card.classList.remove('open'); }
+function clearFocus() {
+  focus = -1;
+  flying = false;
+  closeCard();
+  pick.value = '';
+  stripDots.forEach(dot => dot.classList.remove('on'));
+  nodes.forEach(m => { m.edgeMat.color.copy(m.base); m.beamMat.color.copy(m.base); m.beamMat.opacity = m.s.open ? 0.28 : 0.08; });
+}
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
@@ -418,6 +430,8 @@ function showCard(index) {
 }
 function setFocus(index, quiet = false) {
   focus = index;
+  flying = true;
+  glide = 1;
   const n = nodes[index];
   if (!quiet) { stopTour(); logActivity('line3d', 'Explored station in 3D', { station: n.s.names.en, line: n.line.key }); }
   pick.value = String(index);
@@ -516,6 +530,7 @@ document.getElementById('btn-tour').addEventListener('click', () => {
   logActivity('line3d', 'Toured the line in 3D');
 });
 canvas.addEventListener('pointerdown', () => stopTour());
+controls.addEventListener('start', () => { flying = false; intro = 1; glide = 1; controls.autoRotate = false; });
 
 const ray = new THREE.Raycaster();
 const ptr = new THREE.Vector2();
@@ -535,7 +550,7 @@ function resize() {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   composer.setSize(innerWidth, innerHeight);
-  bloom.setSize(innerWidth, innerHeight);
+  bloom.setSize(innerWidth / (phone ? 2 : 1), innerHeight / (phone ? 2 : 1)); // glow at half resolution on phones
 }
 addEventListener('resize', resize);
 resize();
@@ -614,11 +629,21 @@ renderer.setAnimationLoop(() => {
     controls.target.lerp(v.copy(head.position).add(new THREE.Vector3(0, 0.05, 0.6).applyEuler(head.rotation)), 1 - Math.exp(-dt * 4));
   }
   // fly to the focused station (underground stations: look down through the ground)
-  if (f && !ride) {
+  if (f && !ride && flying) {
     const p = f.g.position;
     const k = reduced ? 1 : 1 - Math.exp(-dt * 2.5);
-    controls.target.lerp(v.set(p.x, f.s.under ? p.y : DECK_Y, p.z + 0.6), k);
-    camera.position.lerp(f.s.under ? v.set(p.x - 1.2, 3.1, p.z + 2.4) : v.set(p.x - 1.6, 2.4, p.z + 3.4), k * 0.6);
+    const aim = new THREE.Vector3(p.x, f.s.under ? p.y : DECK_Y, p.z + 0.6);
+    const spot = f.s.under ? new THREE.Vector3(p.x - 1.2, 3.1, p.z + 2.4) : new THREE.Vector3(p.x - 1.6, 2.4, p.z + 3.4);
+    controls.target.lerp(aim, k);
+    camera.position.lerp(spot, k * 0.6);
+    if (camera.position.distanceTo(spot) < 0.03 && controls.target.distanceTo(aim) < 0.03) flying = false; // arrived: hand control back
+  }
+  // "Whole network": a short glide from wherever the camera is (no replay of the opening fly-in)
+  if (glide < 1 && focus < 0 && !ride) {
+    glide = Math.min(1, glide + dt / 1.4);
+    const e = 1 - Math.pow(1 - glide, 3);
+    camera.position.lerpVectors(glideFrom.cam, OVER_CAM, e);
+    controls.target.lerpVectors(glideFrom.target, OVER_TARGET, e);
   }
   controls.update();
   const camDist = camera.position.distanceTo(controls.target);
@@ -643,6 +668,7 @@ renderer.setAnimationLoop(() => {
   if (now - since > 1000) {
     lowFor = frames < 30 ? lowFor + 1 : 0;
     if (lowFor === 2) renderer.setPixelRatio(1);
+    if (lowFor === 4) bloom.enabled = false; // still slow: drop the glow, keep the app usable
     frames = 0; since = now;
   }
 });
@@ -651,8 +677,8 @@ renderer.setAnimationLoop(() => {
 document.getElementById('btn-ride').addEventListener('click', () => {
   stopTour();
   ride = !ride;
-  focus = -1;
-  closeCard();
+  clearFocus();
+  glide = 1;
   syncButtons();
   controls.autoRotate = false;
   intro = 1;
@@ -661,18 +687,17 @@ document.getElementById('btn-ride').addEventListener('click', () => {
 document.getElementById('btn-overview').addEventListener('click', () => {
   stopTour();
   ride = false;
-  focus = -1;
-  intro = reduced ? 1 : 0;
-  closeCard();
+  clearFocus();
+  intro = 1;
+  glideFrom.cam.copy(camera.position);
+  glideFrom.target.copy(controls.target);
+  glide = reduced ? 1 : 0;
+  if (reduced) { camera.position.copy(OVER_CAM); controls.target.copy(OVER_TARGET); }
   syncButtons();
   controls.autoRotate = !reduced;
 });
 
 document.getElementById('card-close').addEventListener('click', () => {
   stopTour();
-  closeCard();
-  focus = -1;
-  pick.value = '';
-  stripDots.forEach(dot => dot.classList.remove('on'));
-  nodes.forEach(m => { m.edgeMat.color.copy(m.base); m.beamMat.color.copy(m.base); m.beamMat.opacity = m.s.open ? 0.28 : 0.08; });
+  clearFocus();
 });

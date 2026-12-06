@@ -90,7 +90,7 @@
       .modes { top: calc(max(.5rem, env(safe-area-inset-top)) + 3rem); left: .6rem; right: .6rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
       .goto { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: .5rem; }
       .goto span { white-space: nowrap; }
-      .goto select { flex: 1; min-width: 0; max-width: none; min-height: 40px; font-size: .85rem; }
+      .goto select { flex: 1; min-width: 0; max-width: none; min-height: 40px; font-size: 16px; } /* under 16px iPhones zoom the page on tap */
       .modes button { min-height: 40px; padding: .2rem .35rem; font-size: .78rem; line-height: 1.15; }
       .strip { left: .6rem; right: .6rem; bottom: max(.6rem, env(safe-area-inset-bottom)); padding: .5rem .7rem .4rem; }
       .strip-head .network-note { display: none; }
@@ -113,6 +113,7 @@
     }
     #fallback { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 2rem; }
     :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+    button, select, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; } /* instant taps, no double-tap zoom */
     @media (prefers-reduced-motion: reduce) { #card, .label { transition: none; } }
   </style>
 </head>

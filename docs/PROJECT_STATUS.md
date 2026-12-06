@@ -56,3 +56,9 @@ _Last updated: Sun 6 Dec 2026._
   - Large photos are re-encoded under Vercel's 4.5 MB request limit.
   - Ticket links go to the official Pune Metro app on Google Play and the App Store.
 - **Tests:** 12/12 pass. No horizontal overflow in any of the 17 sections at 390 px. Live chat answer correct (District Court → Swargate, Purple Line, 3 stops).
+- **Real-phone follow-up (7 Dec):**
+  - The camera no longer pulls back to a station every frame; it flies there once, and any drag or pinch takes over.
+  - "Whole network" is a 1.4 s glide instead of the 4.5 s fly-in that blocked input.
+  - The station picker uses 16 px text, so iPhones no longer zoom the page.
+  - Buttons tap instantly (`touch-action: manipulation`).
+  - Phones render lighter: pixel ratio 1.25, glow at half resolution, glow off if still slow.
