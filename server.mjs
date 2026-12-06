@@ -427,8 +427,22 @@ async function chat(input) {
   const trips = here && isBoardable(here) ? tripsFrom(here, hereLine) : null;
   const answer = await structured([
     { text: JSON.stringify({ NETWORK: networkContext, RIDER: rider, TRIPS_FROM_HERE: trips, TICKETS: ticketContext, APP: appContext, HISTORY: history, QUESTION: question }) }
-  ], `${chatRules} Return reply in ${languages[locale]}.`, ['reply', 'destination']);
-  return { reply: answer.reply, destination: answer.destination && /pune/i.test(answer.destination) ? answer.destination : '' };
+  ], `${chatRules} If the rider asks how to reach a place, set nearestStation to the English name of the metro station closest to that place, copied exactly from NETWORK; otherwise leave it empty. When the place name contains an area or phase that a station is named after, that station is the nearest (for example anything in Hinjawadi Phase 1 → Hinjawadi Phase I, Hinjawadi Phase 2 → a Hinjawadi Phase II station, Wakad → Wakad Chowk, Balewadi High Street → Balewadi High Street, Pune University → Savitribai Phule Pune University). Return reply in ${languages[locale]}.`, ['reply', 'destination', 'nearestStation']);
+  const destination = answer.destination && /pune/i.test(answer.destination) ? answer.destination : '';
+  // Guard (5 Dec bug): the model sometimes routed riders who were already at the right station.
+  const norm = value => String(value).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const nearest = answer.nearestStation && [...stations.keys()].find(id => norm(stationName(id, 'en')) === norm(answer.nearestStation));
+  if (here && nearest && (nearest === here || norm(stationName(nearest, 'en')) === norm(stationName(here, 'en')))) {
+    const place = (destination || answer.nearestStation).replace(/,\s*Pune$/i, '');
+    const st = stationName(here, locale);
+    const already = {
+      en: `You are already at ${st}, the nearest metro station for ${place}. Exit the station and use the Google Maps button below for the last stretch on foot, by auto or by bus.`,
+      mr: `तुम्ही आधीच ${st} येथे आहात. ${place} साठी हेच जवळचे मेट्रो स्टेशन आहे. स्टेशनमधून बाहेर पडा आणि पुढच्या प्रवासासाठी खालील Google Maps बटण वापरा.`,
+      hi: `आप पहले से ${st} पर हैं. ${place} के लिए यही सबसे नज़दीकी मेट्रो स्टेशन है. स्टेशन से बाहर निकलें और आगे के रास्ते के लिए नीचे Google Maps बटन इस्तेमाल करें.`
+    };
+    return { reply: already[locale], destination };
+  }
+  return { reply: answer.reply, destination };
 }
 
 async function speech({ text }) {
