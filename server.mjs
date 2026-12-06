@@ -517,7 +517,8 @@ async function routeExplanation({ locale, facts, question }) {
 }
 
 let inFlight = 0;
-const server = createServer(async (req, res) => {
+// The request handler is exported so the same code runs as a Vercel function (api/server.mjs).
+export const handler = async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   const { pathname: path, searchParams } = new URL(req.url, 'http://localhost');
@@ -546,7 +547,7 @@ const server = createServer(async (req, res) => {
       finally { inFlight--; }
     }
     if (req.method === 'GET' && path === '/api/status') return reply(res, { live: Boolean(key) });
-    if (req.method === 'GET' && path === '/api/health') return reply(res, { ok: true, service: 'vaatsathi', platform: process.env.K_SERVICE ? 'cloud-run' : 'local', revision: process.env.K_REVISION || 'local', live: Boolean(key) });
+    if (req.method === 'GET' && path === '/api/health') return reply(res, { ok: true, service: 'vaatsathi', platform: process.env.K_SERVICE ? 'cloud-run' : process.env.VERCEL ? 'vercel' : 'local', revision: process.env.K_REVISION || process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || 'local', live: Boolean(key) });
     if (req.method === 'GET' && path === '/api/mobility') {
       const station = searchParams.get('station');
       if (!stations.has(station)) throw new RequestError(400, 'invalid');
@@ -588,6 +589,10 @@ const server = createServer(async (req, res) => {
     if (!res.headersSent) reply(res, { error: error.status ? error.message : 'upstream' }, error.status || 502);
     else res.end();
   }
-});
+};
 
-server.listen(Number(process.env.PORT || 8080), '0.0.0.0', () => console.log(`VaatSathi is ready on port ${server.address()?.port ?? process.env.PORT ?? 8080}.`));
+// Run as a normal server when started directly (local, Docker, Cloud Run); not when imported by Vercel.
+const server = createServer(handler);
+if (!process.env.VERCEL) {
+  server.listen(Number(process.env.PORT || 8080), '0.0.0.0', () => console.log(`VaatSathi is ready on port ${server.address()?.port ?? process.env.PORT ?? 8080}.`));
+}

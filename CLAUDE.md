@@ -14,7 +14,9 @@ A Marathi / Hindi / English companion for Pune Metro Pink Line riders, built liv
 - Base: the teammate's VaatSathi 3.0 app (MIT). Zero-dependency Node 22+ server `server.mjs` + vanilla ES modules in `public/` (no build step). Tests: `node --test test/*.test.mjs`.
 - Gemini via REST from `server.mjs` (`GEMINI_MODEL` / `GEMINI_MAPS_MODEL` default `gemini-3.8-flash`, `GEMINI_TTS_MODEL` `gemini-3.8-flash-tts`).
 - Our additions: `public/locate.mjs` (live GPS), `public/history.mjs` + `public/hub-extras.mjs` (tickets, history), `/line-3d` (three.js vendored in `public/vendor`).
-- Deploy: Cloud Run (`Dockerfile`, `scripts/deploy-cloudrun.sh`, project `gdp-event-acst5j`). Vercel only redirects (`vercel.json`).
+- **Deploy:**
+  - **Now:** Vercel free (`vercel.json`; `api/server.mjs` wraps the `server.mjs` handler; pushing `main` deploys production).
+  - **Paused:** Cloud Run (`Dockerfile`, `scripts/deploy-cloudrun.sh`, project `gdp-event-acst5j`). The GDG credit ended.
 - The earlier Next.js app is kept on branch `build`.
 
 ## Where things are

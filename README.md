@@ -1,4 +1,4 @@
-🚀 Live app (Cloud Run): https://vaatsathi-785491220359.asia-south1.run.app · Mirror: https://vaatsathi-x007.vercel.app
+🚀 Live app: https://vaatsathi-x007.vercel.app · Source: https://github.com/yugrajmangate-dev/vaatsathi
 
 # VaatSathi (वाटसाथी)
 
@@ -6,16 +6,16 @@ A Marathi / Hindi / English companion for first-time, elderly, low-literacy and 
 
 **Why it matters:** the Pink Line averaged about 40,700 passenger journeys a day in its first 27 days ([Free Press Journal, 1 Dec 2026](https://www.freepressjournal.in/pune/pune-metro-line-3-crosses-11-lakh-journeys-19-stations-now-operational-4-await-opening)). On day one, District Court alone handled about 25,000 of its ~50,000 passenger movements ([Free Press Journal](https://www.freepressjournal.in/pune/pune-metro-line-3-records-50000-passenger-movements-on-day-one-district-court-sees-25000)).
 
-**Gemini API via Google AI Studio, deployed on Google Cloud Run.** Built on 5 Dec 2026 at GDG Pune's *Build with Gemini: Pune Metro Edition* (Civic and Community Tools track).
+**Gemini API via Google AI Studio.** Deployed on Google Cloud Run for the event (GDG credit); now hosted free on Vercel. Built on 5 Dec 2026 at GDG Pune's *Build with Gemini: Pune Metro Edition* (Civic and Community Tools track).
 
 ## Links
 
 | What | URL |
 |---|---|
-| Live app (Cloud Run, `asia-south1`) | https://vaatsathi-785491220359.asia-south1.run.app |
-| Pune Metro 3D (all three lines) | https://vaatsathi-785491220359.asia-south1.run.app/line-3d |
-| Health check | https://vaatsathi-785491220359.asia-south1.run.app/api/health |
-| Mirror (Vercel, redirects to Cloud Run) | https://vaatsathi-x007.vercel.app |
+| Live app (Vercel, free) | https://vaatsathi-x007.vercel.app |
+| Pune Metro 3D (all three lines) | https://vaatsathi-x007.vercel.app/line-3d |
+| Health check | https://vaatsathi-x007.vercel.app/api/health |
+| Event deployment (Cloud Run, paused: the GDG credit ended 5 Dec 23:47) | https://vaatsathi-785491220359.asia-south1.run.app |
 | Source | https://github.com/yugrajmangate-dev/vaatsathi |
 | Demo video | _to be added_ |
 
@@ -69,11 +69,11 @@ A Marathi / Hindi / English companion for first-time, elderly, low-literacy and 
 | Last mile | `gemini-3.8-flash` + Google Maps grounding | Transliterates Marathi/Hindi places for Maps, looks for sourced nearby stops; falls back to Google Maps directions links. |
 | Route explanation | `gemini-3.8-flash` | Explains a planned itinerary in plain language. |
 
-The key stays on the server (Cloud Run Secret Manager). The server retries once when Google returns a "busy" error or the connection drops, and shows a clear message instead of hanging.
+The key stays on the server (a Vercel environment variable; Secret Manager on Cloud Run). The server retries once when Google returns a "busy" error or the connection drops, and shows a clear message instead of hanging.
 
 ```mermaid
 flowchart LR
-  phone[Rider's phone<br/>camera · mic · GPS] -->|photo + WAV + question + station| srv[Node server.mjs<br/>Google Cloud Run]
+  phone[Rider's phone<br/>camera · mic · GPS] -->|photo + WAV + question + station| srv[server.mjs handler<br/>Vercel function · Cloud Run]
   srv -->|structured JSON| flash[Gemini 3.8 Flash]
   srv -->|next step text| tts[Gemini 3.8 Flash TTS]
   srv -.->|grounding, 15 s cap| maps[Google Maps]
@@ -86,8 +86,8 @@ flowchart LR
 - **Server:** Node 22+ `server.mjs` with no runtime dependencies. Gemini is called over REST, with rate limiting, a payload allowlist and an Origin check.
 - **Front end:** vanilla ES modules in `public/` with no build step, so it loads fast on weak signal. three.js is vendored (MIT) for `/line-3d`.
 - **Hosting:**
-  - Google Cloud Run (`asia-south1`), funded by the GDG event credit (`Dockerfile`, `scripts/deploy-cloudrun.sh`).
-  - Vercel only redirects (`vercel.json`).
+  - **Now:** Vercel (free Hobby plan). Static pages come from `public/`, and `/api/*` runs the same request handler as a Vercel function (`api/server.mjs`, `vercel.json`).
+  - **During the event:** Google Cloud Run (`asia-south1`) on the GDG credit (`Dockerfile`, `scripts/deploy-cloudrun.sh`). It is paused since the credit ended and can be restarted with one command if billing returns.
 - **Data:** `data/pink-line-stations.json` holds 23 Pink Line stations, 19 open (Wikidata CC0 + Wikipedia CC BY-SA). `public/network.mjs` covers the three lines.
 
 ## Run locally
@@ -119,6 +119,7 @@ Without a key, the practice sign, station tools, 3D, tickets, history and Maps l
    - The teammate's later themes, icons, home animation and heatmap, merged in.
    - Security fixes from a code review (Origin check, per-client throttle, camera permission race).
    - Deployment to Cloud Run on the GDG event credit.
+3. **After the event (6 Dec):** moved to free Vercel hosting when the credit ended. Added a chat assistant with computed trip facts, the Gemini fallback model, and all three lines in 3D.
 
 Decisions and findings are logged in [`docs/NOTES.md`](docs/NOTES.md); status in [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md).
 

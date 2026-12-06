@@ -1,10 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "redirects": [
-    {
-      "source": "/(.*)",
-      "destination": "https://vaatsathi-785491220359.asia-south1.run.app/$1",
-      "permanent": false
-    }
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "functions": {
+    "api/server.mjs": { "maxDuration": 120 }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/server" },
+    { "source": "/line-3d", "destination": "/line-3d.html" }
+  ],
+  "headers": [
+    { "source": "/metro-offline.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
   ]
 }

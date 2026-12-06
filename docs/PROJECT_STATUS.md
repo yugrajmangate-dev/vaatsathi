@@ -2,10 +2,10 @@
 
 _Last updated: Sat 5 Dec 2026, 16:10 IST._
 
-## Live
-- **Cloud Run (the app):** https://vaatsathi-785491220359.asia-south1.run.app. Project `gdp-event-acst5j` (GDG event credit; temporary billing closes 5 Dec 23:47), service `vaatsathi`, `asia-south1`.
-- **Mirror:** https://vaatsathi-x007.vercel.app redirects to Cloud Run (`vercel.json`).
-- **Required pre-event Cloud Run test deployment** (AI Studio teaser): https://vaatsathi-77383900431.asia-south1.run.app. Kept as is.
+## Live (6 Dec)
+- **App:** https://vaatsathi-x007.vercel.app. Vercel Hobby (free): static `public/` plus `api/server.mjs`, which wraps the `server.mjs` handler. Env vars: `GEMINI_API_KEY` (Default Gemini Project key), `GEMINI_MODEL`, `GEMINI_TTS_MODEL`, `NODEJS_HELPERS=0`.
+- **Cloud Run** (`gdp-event-acst5j`): paused. The GDG credit ended 5 Dec 23:47 and billing is off. Restart with `PROJECT=gdp-event-acst5j SKIP_SETUP=1 scripts/deploy-cloudrun.sh` once billing is back.
+- **AI Studio teaser** (pre-event test deployment): https://vaatsathi-77383900431.asia-south1.run.app, still up.
 
 ## Built
 - **App base:** a teammate's VaatSathi 3.0 (MIT), merged twice, the second time with his themes, icons, home animation and heatmap.
