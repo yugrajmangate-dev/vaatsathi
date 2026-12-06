@@ -8,16 +8,145 @@ A Marathi / Hindi / English companion for first-time, elderly, low-literacy and 
 
 **Gemini API via Google AI Studio.** Deployed on Google Cloud Run for the event (GDG credit); now hosted free on Vercel. Built on 5 Dec 2026 at GDG Pune's *Build with Gemini: Pune Metro Edition* (Civic and Community Tools track).
 
-## Links
+## Links and URLs
+
+Every link we created or used during the hackathon (5–6 Dec 2026).
+
+### What we built and deployed
+
+| What | URL | Status |
+|---|---|---|
+| **VaatSathi live app** (Vercel, free Hobby plan) | https://vaatsathi-x007.vercel.app | Live |
+| Pune Metro 3D, all three lines (inside the app) | https://vaatsathi-x007.vercel.app/line-3d | Live |
+| Health check (shows platform + deployed commit) | https://vaatsathi-x007.vercel.app/api/health | Live |
+| **Pink Line 3D showcase** (standalone React + three.js section) | https://pune-metro-pink-line.vercel.app | Live |
+| Event-day deployment (Google Cloud Run, `asia-south1`) | https://vaatsathi-785491220359.asia-south1.run.app | Paused: the GDG credit ended 5 Dec 23:47 |
+| Required pre-event Cloud Run test deployment (AI Studio teaser) | https://vaatsathi-77383900431.asia-south1.run.app | Live |
+| Same teaser on its AI Studio domain | https://vaatsathi.ai.studio | Live |
+| Per-deployment Vercel preview (team only) | https://vaatsathi-x007-gw1upub0h-yugrajs-projects-c2d0c440.vercel.app | Vercel login required |
+
+App API routes, all on the live host: `/api/assist` (sign, voice and text questions), `/api/speech` (spoken answers), `/api/chat` (chat assistant), `/api/journey`, `/api/mobility`, `/api/route-explanation`, `/api/network`, `/api/community`, `/api/status`, `/api/health`.
+
+### Source code
 
 | What | URL |
 |---|---|
-| Live app (Vercel, free) | https://vaatsathi-x007.vercel.app |
-| Pune Metro 3D (all three lines) | https://vaatsathi-x007.vercel.app/line-3d |
-| Health check | https://vaatsathi-x007.vercel.app/api/health |
-| Event deployment (Cloud Run, paused: the GDG credit ended 5 Dec 23:47) | https://vaatsathi-785491220359.asia-south1.run.app |
-| Source | https://github.com/yugrajmangate-dev/vaatsathi |
-| Demo video | _to be added_ |
+| VaatSathi source (this repository) | https://github.com/yugrajmangate-dev/vaatsathi |
+| Base app: VaatSathi 3.0 by teammate Mitra-2004 (MIT) | https://github.com/Mitra-2004/vaatsathi |
+
+### Event
+
+| What | URL |
+|---|---|
+| Build with Gemini: Pune Metro Edition (event page) | https://luma.com/p0js3216 |
+| GDG Pune (host) | https://luma.com/user/gdgpune |
+
+### Gemini and Google AI Studio
+
+| What | URL |
+|---|---|
+| Gemini API key (AI Studio) | https://aistudio.google.com/apikey |
+| AI Studio Build (teaser app) | https://ai.studio/build |
+| Deploying from AI Studio to Cloud Run | https://aistudio.google.com/docs/aistudio-deploying |
+| Models | https://aistudio.google.com/docs/models · https://ai.google.dev/gemini-api/docs/models |
+| Structured output (JSON answers) | https://aistudio.google.com/docs/structured-output |
+| Audio understanding (voice questions) | https://aistudio.google.com/docs/audio |
+| Speech generation (TTS spoken answers) | https://aistudio.google.com/docs/speech-generation |
+| Grounding with Google Maps | https://aistudio.google.com/docs/maps-grounding · https://ai.google.dev/gemini-api/docs/generate-content/maps-grounding |
+| Rate limits | https://aistudio.google.com/docs/rate-limits |
+| Pricing | https://aistudio.google.com/docs/pricing |
+| Gemini REST API (called by `server.mjs`) | https://generativelanguage.googleapis.com/v1beta · model list: https://generativelanguage.googleapis.com/v1beta/models |
+
+### Google Maps
+
+| What | URL |
+|---|---|
+| Routes API (last-mile routes, server side) | https://routes.googleapis.com/directions/v2:computeRoutes |
+| Directions links (walk / transit / auto) | `https://www.google.com/maps/dir/?api=1&origin=…&destination=…&travelmode=…` |
+| Place search links | `https://www.google.com/maps/search/?api=1&query=…` |
+| Embedded station map | `https://maps.google.com/maps?q=…&output=embed` |
+
+### Hosting documentation
+
+| What | URL |
+|---|---|
+| Vercel function limits (request size, duration) | https://vercel.com/docs/functions/limitations |
+| Vercel function duration (`maxDuration`) | https://vercel.com/docs/functions/configuring-functions/duration |
+| Vercel deployment protection | https://vercel.com/docs/deployment-protection |
+| `vercel.json` schema | https://openapi.vercel.sh/vercel.json |
+| Cloud Run build service account | https://docs.cloud.google.com/run/docs/configuring/services/build-service-account |
+
+### Official Pune Metro and government sources
+
+| What | URL |
+|---|---|
+| Pune Metro customer care | https://punemetrorail.org/customer-care?lang=en-US |
+| Pune Metro project profile | https://www.punemetrorail.org/project-profile?lang=en-US |
+| PMRDA: Pune Metro Line 3 | https://www.pmrda.gov.in/en/pune-metro-line-3/ |
+| Emergency number 112 (MHA, ERSS) | https://www.mha.gov.in/emergency-response-support-system-erss |
+
+### News sources
+
+| What | URL |
+|---|---|
+| Line 3 crosses 11 lakh journeys (Free Press Journal, 1 Dec 2026) | https://www.freepressjournal.in/pune/pune-metro-line-3-crosses-11-lakh-journeys-19-stations-now-operational-4-await-opening |
+| Day one: 50,000 movements, 25,000 at District Court (Free Press Journal) | https://www.freepressjournal.in/pune/pune-metro-line-3-records-50000-passenger-movements-on-day-one-district-court-sees-25000 |
+| WhatsApp QR tickets, NCMC cards, UPI (Free Press Journal) | https://www.freepressjournal.in/pune/pune-metro-line-3-to-offer-whatsapp-qr-tickets-ncmc-cards-upi-payments-heres-how-youll-travel |
+| WhatsApp ticket number (Punekar News) | https://www.punekarnews.in/?p=248468 |
+
+### Rider links inside the app
+
+| What | URL |
+|---|---|
+| WhatsApp QR ticket booking (+91 94201 01990) | https://wa.me/919420101990 |
+| Pune Metro app (Google Play search) | https://play.google.com/store/search?q=Pune%20Metro&c=apps |
+| Pune Metro app (App Store search) | https://apps.apple.com/in/search?term=Pune%20Metro (returns 404 as of 6 Dec 2026; needs a direct app link) |
+| PMPML live buses (Chartr app) | https://play.google.com/store/apps/details?id=in.chartr.pmpml |
+
+### Open data
+
+| What | URL |
+|---|---|
+| Pink Line (Pune Metro) on Wikidata (CC0) | https://www.wikidata.org/wiki/Q59155700 |
+| Pink Line (Pune Metro) on Wikipedia (CC BY-SA 4.0) | https://en.wikipedia.org/wiki/Pink_Line_(Pune_Metro) |
+| OpenStreetMap copyright (station locations) | https://www.openstreetmap.org/copyright |
+
+<details>
+<summary>All 23 Pink Line stations on Wikidata</summary>
+
+| # | Station | Status | Wikidata |
+|---|---|---|---|
+| 01 | Maan | Open | https://www.wikidata.org/wiki/Q141988965 |
+| 02 | Maan - MIDC Circle Phase-II | Open | https://www.wikidata.org/wiki/Q141993503 |
+| 03 | Maan Bus Depot | Open | https://www.wikidata.org/wiki/Q141993574 |
+| 04 | Hinjawadi Phase-II Circle-II | Open | https://www.wikidata.org/wiki/Q141993653 |
+| 05 | Hinjawadi Phase-II Circle-I | Open | https://www.wikidata.org/wiki/Q141993708 |
+| 06 | Padmabhushan Chowk | Open | https://www.wikidata.org/wiki/Q141993804 |
+| 07 | Shree Shiv Chhatrapati Shivaji Maharaj Chowk Hinjawadi | Open | https://www.wikidata.org/wiki/Q141993897 |
+| 08 | Hinjawadi Phase-I | Open | https://www.wikidata.org/wiki/Q141993948 |
+| 09 | Wakad Chowk | Open | https://www.wikidata.org/wiki/Q142007073 |
+| 10 | Shree Shiv Chhatrapati Sports Complex Mahalunge | Open | https://www.wikidata.org/wiki/Q142007969 |
+| 11 | Mitcon Balewadi | Open | https://www.wikidata.org/wiki/Q142008919 |
+| 12 | R K Laxman Museum Balewadi | Open | https://www.wikidata.org/wiki/Q142009629 |
+| 13 | Balewadi High Street | Open | https://www.wikidata.org/wiki/Q142010465 |
+| 14 | Balewadi Phata | Open | https://www.wikidata.org/wiki/Q142018889 |
+| 15 | Baner Gaon | Not yet open | https://www.wikidata.org/wiki/Q142018998 |
+| 16 | Baner Pashan Link Road | Not yet open | https://www.wikidata.org/wiki/Q142019136 |
+| 17 | Aundh | Open | https://www.wikidata.org/wiki/Q142019387 |
+| 18 | Sakal Nagar | Open | https://www.wikidata.org/wiki/Q142019467 |
+| 19 | Savitribai Phule Pune University | Open | https://www.wikidata.org/wiki/Q142019497 |
+| 20 | Bhosale Nagar - RBI | Not yet open | https://www.wikidata.org/wiki/Q142019589 |
+| 21 | Agriculture College | Open | https://www.wikidata.org/wiki/Q141989122 |
+| 22 | Shivaji Nagar | Not yet open | https://www.wikidata.org/wiki/Q121139922 |
+| 23 | District Court | Open | https://www.wikidata.org/wiki/Q121139876 |
+
+</details>
+
+### Team
+
+| Who | URL |
+|---|---|
+| Yugraj Mangate | https://yugraj.in |
 
 ## What a rider can do
 
