@@ -130,4 +130,4 @@ App
 - First meaningful paint without waiting for 3D: lazy-load the scene; show the Simple View list until it is ready.
 - Device pixel ratio capped at 1.5; no external models or textures; low-poly geometry only.
 - **Auto-fallback to Simple View** if WebGL is unavailable or FPS stays under 30 for 2 seconds.
-- **Timebox on 5 Dec:** 12:10 to a **hard stop at 12:20** (`BUILD_PROMPTS_CLAUDE_CODE.md` P4). If it isn't smooth on a mid-range Android phone by then, ship Simple View as the default and keep 3D behind an "Explore in 3D" button.
+- **Timebox on 5 Dec:** 12:10 to a **hard stop at 12:20** (step P4). If it isn't smooth on a mid-range Android phone by then, ship Simple View as the default and keep 3D behind an "Explore in 3D" button.

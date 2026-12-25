@@ -1,13 +1,6 @@
-# VaatSathi: project instructions
+# VaatSathi: architecture
 
 A Marathi / Hindi / English companion for Pune Metro Pink Line riders, built live on 5 Dec 2026 at GDG Pune's *Build with Gemini: Pune Metro Edition*. The app must run on the **Gemini API**.
-
-## Session rules (5 Dec)
-
-- **Work on the local branch `mitra-base`.** Commit locally after each step. No `git push`, no PRs and no GitHub changes until the lead pastes **SHIP**. `main` and the tag `pre-event-setup` stay as they are.
-- **Cloud Run deploys replace the live app:** run `scripts/deploy-cloudrun.sh` only when the lead says "deploy".
-- **Ask first** before anything that needs a sign-in or costs money.
-- **No AI-tool attribution** in commits, the README or repo metadata.
 
 ## Stack (since 5 Dec 12:15, branch `mitra-base`)
 
@@ -23,7 +16,6 @@ A Marathi / Hindi / English companion for Pune Metro Pink Line riders, built liv
 
 | What | File |
 |---|---|
-| Build prompts (P1 → P2 → P3 → P5 → P4 → P6, E1–E4) | `docs/BUILD_PROMPTS_CLAUDE_CODE.md` |
 | Event rules, verified facts, Vercel limits, API contract, day plan | `docs/PLAN.md` |
 | Screens, states, tokens, labels, 3D spec | `docs/DESIGN.md` |
 | Gemini system prompt, response schema, TTS settings, test inputs | `docs/PROMPTS.md` |

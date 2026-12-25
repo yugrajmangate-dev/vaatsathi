@@ -31,9 +31,9 @@ Newest first. Each entry: decision, why, and how to undo if needed.
 - **TTS:** goes through REST directly, because the SDK's `speechConfig` was rejected ("Unknown name speechConfig"). The output is a 24 kHz mono WAV; ~5 s of Marathi was verified.
 - **Dev-only fixture:** `?fixture=1` in `next dev` only, so UI work continues without quota. Verified absent from the production bundle.
 
-## 5 Dec 2026 (early morning): day-of setup, Next.js + Claude Code, local branch `build`
+## 5 Dec 2026 (early morning): day-of setup, Next.js, local branch `build`
 
-- **Decision:** build a Next.js app with Claude Code instead of AI Studio Build mode. The organisers confirmed by phone that Claude Code is allowed as long as the app runs on the Gemini API.
+- **Decision:** build a Next.js app locally instead of in AI Studio Build mode. The organisers confirmed by phone that this is allowed as long as the app runs on the Gemini API.
 - **Why:** faster iterations than AI Studio's 3–6 min per prompt, full control of the code, and the scaffold already existed.
 - **Scaffold:** restored from `fd0b9a1`, `cd2721b` and `b956f51` (Next.js 16.5, React 19.3, Tailwind 4.3, three / R3F / drei / framer-motion / @google/genai, Dockerfile, deploy and smoke scripts). `npm ci` installed 449 packages. `npm run build` passes, so nothing needs downloading on the train.
 - **Local only until SHIP:** commits stay on `build`; GitHub, Vercel production and the Cloud Run teaser are untouched. `vercel.json` on `build` drops the redirect and sets `framework: nextjs` + `maxDuration: 60`. Merging it at SHIP turns `vaatsathi-x007.vercel.app` into the real app.

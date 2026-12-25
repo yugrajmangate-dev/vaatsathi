@@ -4,7 +4,7 @@
 
 Built live on 5 Dec 2026 with the **Gemini API** (Next.js app; models and key from **Google AI Studio**). Deploy: **Vercel** (`vaatsathi-x007`), plus **Google Cloud Run** if GDG's Google Cloud credits arrive.
 
-> **5 Dec change (supersedes the AI Studio build path in this file):** the organisers confirmed by phone that we may use Claude Code as long as the app runs on the Gemini API. We build a Next.js app on the **local** branch `build` with the prompts in `docs/BUILD_PROMPTS_CLAUDE_CODE.md`, test with Vercel CLI **preview** deploys, and push nothing until the lead says **SHIP**. Setup only until **START BUILD** (clock starts on departure, ~10:30).
+> **5 Dec change (supersedes the AI Studio build path in this file):** the organisers confirmed by phone that we may build locally as long as the app runs on the Gemini API. We build a Next.js app on the **local** branch `build`, test with Vercel CLI **preview** deploys, and push nothing until the lead says **SHIP**. Setup only until **START BUILD** (clock starts on departure, ~10:30).
 >
 > **Untouched until SHIP:** GitHub (`main` + tag `pre-event-setup`), Vercel production (still redirects to Cloud Run), and the AI Studio teaser on Cloud Run (https://vaatsathi-77383900431.asia-south1.run.app, app "VaatSathi" on the publishing account, see private notes). Do not republish or create AI Studio apps. Cloud Run for the real app only with GDG credits (`scripts/deploy-cloudrun.sh`, `DEPLOY.md`).
 
@@ -101,13 +101,13 @@ Accessibility (our track): Simple View, reduced motion, screen reader, spoken an
 ## 5. Day plan
 
 **Roles (Ved assigns names; one driver laptop, nothing pushed until SHIP):**
-- **Driver**: the laptop with Claude Code on the local branch `build`. Pastes the prompts in `BUILD_PROMPTS_CLAUDE_CODE.md`, runs the preview deploys, shares the preview link.
+- **Driver**: the laptop on the local branch `build`. Builds each step, runs the preview deploys, shares the preview link.
 - **Tester A (Android/Chrome)** and **Tester B (iPhone/Safari)**: after every preview deploy, run that prompt's acceptance check on the preview URL; report each bug in one line in the team chat.
 - **Ship**: README, final writeup, demo video, LinkedIn draft, submission.
 
-| Time | Driver (Claude Code, branch `build`) | Others |
+| Time | Driver (branch `build`) | Others |
 |---|---|---|
-| 10:00–10:30 | `BUILD_PROMPTS_CLAUDE_CODE.md` "Before boarding" checks; test photos AirDropped; hotspots on | Phones charged and logged in to Vercel (or Share link ready); photograph real signs at Civil Court |
+| 10:00–10:30 | "Before boarding" checks; test photos AirDropped; hotspots on | Phones charged and logged in to Vercel (or Share link ready); photograph real signs at Civil Court |
 | 11:00–11:20 | **P1** `/api/ask` (Gemini vision + audio + reasoning) + `scripts/test-ask.sh` | Ship: README skeleton (local) |
 | 11:20–11:35 | **P2** `/api/speak` (Gemini TTS) + last-mile links | |
 | 11:35–12:00 | **P3** ask flow UI · **preview deploy #1** | Testers: full flow on both phones |
