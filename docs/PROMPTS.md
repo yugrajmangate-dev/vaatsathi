@@ -1,6 +1,6 @@
 # Gemini prompts
 
-Planning document: these are the prompts the app sends to the Gemini API. On 5 Dec the build prompts in `BUILD_PROMPTS_CLAUDE_CODE.md` use them verbatim.
+Planning document: these are the prompts the app sends to the Gemini API.
 
 | Call | Model (free tier) | Why this model |
 |---|---|---|
